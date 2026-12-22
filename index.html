@@ -159,8 +159,12 @@ textarea{font:inherit;color:inherit;border:0;border-radius:12px;background:var(-
 #edit{max-width:1180px;margin:0 auto;padding:12px 0 40px}#eright{grid-template-rows:auto auto auto}#eopts{overflow:visible}
 #eleft{align-self:start;position:sticky;top:0}
 .w.pick{outline:3px solid var(--aim);outline-offset:0}.w.new{background:none;border:2px dashed var(--sub)}
-.w .star{color:var(--sub);font-size:14px;margin-left:6px}
-.now1 button[aria-pressed=true]{background:var(--ink);color:var(--on)}.now1 .f input{background:var(--bg)}.now1 .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wt{position:relative;display:grid}.wt .w{padding-right:46px}
+.wt .star,.wt .star[aria-pressed=true]{position:absolute;right:0;top:0;bottom:0;width:46px;padding:0;background:none;box-shadow:none;font-size:22px;line-height:1;color:var(--sub);min-height:0}.wt .star[aria-pressed=true]{color:var(--ink)}
+.w.new{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px;grid-column:span 2}.w.new input{background:none}
+.ord{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center;font-weight:700}.ord button{font-size:20px}.addr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.now1 button[aria-pressed=true]{background:var(--ink);color:var(--on)}.now1 .f input{background:var(--bg)}
+@media(max-width:1000px){.wt .w{padding-right:38px}.wt .star,.wt .star[aria-pressed=true]{width:40px}.wt .w b{font-size:16px}.wt .w b i{margin-left:3px}}
 @media(max-width:640px){#eleft{order:0;background:var(--bg);z-index:2}}
 </style>
 </head>
@@ -571,30 +575,30 @@ const panel=()=>{const n=path.at(-1)||T;
   $('opts').scrollTop=0;$('ownw').placeholder='文字で入れる';hint()};
 $('ownb').onclick=free;$('ownw').onfocus=$('ownw').oninput=()=>touch();$('ownw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)free()};
 /* 選択肢を編集する */
-/* 測定中と同じ並び：左に選んだ言葉の札、右に「よく使う」と選択肢。P＝開いている道、X＝選んだ言葉（'new'＝足す） */
-const edit=(P=[],X=null)=>{const n=P.at(-1)||T,L=n.c,i=L.indexOf(X),go=(p,x)=>edit(p,x),re=(x=X)=>{saveT();edit(P,x)},root=x=>(P[0]||x).n;
-  const field=(t,v,f,ph='')=>{const a=el('input',{'aria-label':t,autocomplete:'off',placeholder:ph});a.value=v;a.onchange=()=>f(a);a.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)a.blur()};return el('label',{class:'f'},el('b',{},t),a)};
+/* 測定中と同じ動き：分類を押すと中が開く。左の札は、開いた分類か、選んだ言葉（X）を直す所。P＝開いている道 */
+const edit=(P=[],X=null)=>{const n=P.at(-1)||T,L=n.c,t=X||P.at(-1),up=X?P:P.slice(0,-1),sib=(up.at(-1)||T).c,go=(p,x)=>edit(p,x),ent=f=>e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)f(e.target)},
+    same=()=>toast('同じ言葉がもうあります。');
+  /* 右側だけを描き直す。左の入力欄はそのまま残るので、書いた直後でも次の1回が効く */
+  const right=()=>{const find=p=>{let m=T;return p.map(x=>m=m.c.find(y=>y.n===x))};
+    $('efav').replaceChildren(el('b',{},'よく使う'),...favs().map(p=>{const q=find(p),z=q.at(-1);return el('button',{class:'dotc',style:cv1(p[0]),onclick:()=>z.c.length?go(q):go(q.slice(0,-1),z)},z.n)}));
+    $('ecrumb').replaceChildren(...[P.length?el('button',{class:'bk',onclick:()=>go(P.slice(0,-1))},'戻る'):null,el('b',{class:'tag aim'},'編集'),el('span',{},P.length?P.map(x=>x.n).join(' › '):'どんな匂い')].filter(Boolean));
+    const a=el('input',{id:'enew','aria-label':'足す言葉',autocomplete:'off',placeholder:P.length?'言葉を足す':'分類を足す'}),add=()=>{const v=a.value.trim();if(!v)return a.focus();if(L.some(x=>x.n===v))return same();L.push({n:v,d:'',f:'',c:[]});saveT();right();$('enew').focus()};a.onkeydown=ent(add);
+    $('eopts').replaceChildren(...L.map(x=>el('div',{class:'wt'},
+        el('button',{class:'w'+(x===X?' pick':''),style:cv1((P[0]||x).n),onclick:()=>x.c.length?go([...P,x]):go(P,x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d||'　')),
+        el('button',{class:'star','aria-pressed':!!x.f,'aria-label':`${x.n}をよく使う`,onclick:()=>{x.f=x.f?'':'d';saveT();right()}},x.f?'★':'☆'))),
+      el('div',{class:'w new'},a,el('button',{class:'main',onclick:add},'追加')))};
   let card;
-  if(X==='new'){const a=el('input',{id:'enew','aria-label':'新しい言葉',autocomplete:'off',placeholder:'例　ポップコーン'}),add=()=>{const v=a.value.trim();if(!v)return a.focus();if(L.some(x=>x.n===v))return toast('同じ言葉がもうあります。');const x={n:v,d:'',f:'',c:[]};L.push(x);re(x)};
-    a.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)add()};
-    card=el('div',{class:'now1 on'},el('label',{class:'f'},el('b',{},P.length?`「${n.n}」に足す言葉`:'新しい分類'),a),el('div',{class:'two2'},el('button',{class:'main',onclick:add},'追加'),el('button',{onclick:()=>go(P)},'中止')))}
-  else if(i>=0){const mv=(d,l,a)=>{const b=el('button',{'aria-label':a,onclick:()=>{L.splice(i,1);L.splice(i+d,0,X);re()}},l);b.disabled=!L[i+d];return b};
-    card=el('div',{class:'now1 on'},
-      field('言葉',X.n,a=>{const v=a.value.trim();if(!v||v===X.n)return a.value=X.n;if(L.some(y=>y!==X&&y.n===v)){a.value=X.n;return toast('同じ言葉がもうあります。')}if(!P.length)X.k=col(X.n);X.n=v;re()}),
-      X.c.length?null:field('説明',X.d,a=>{X.d=a.value.trim();re()},'なくてもよい'),
-      el('button',{'aria-pressed':!!X.f,onclick:()=>{X.f=X.f?'':'d';re()}},'よく使う'),
-      el('div',{class:'two2'},mv(-1,'← 前','前へ動かす'),mv(1,'後 →','後へ動かす')),
-      el('button',{onclick:()=>go([...P,X],X.c.length?null:'new')},`中身 ${X.c.length}`),
-      el('button',{class:'del',onclick:()=>{L.splice(i,1);re(null);toast(`「${X.n}」を消しました。`,['元に戻す',()=>{L.splice(i,0,X);re(X)}])}},'削除'))}
-  else card=el('div',{class:'now1'},el('div',{class:'sub'},'直したい言葉を押すと、ここで名前や順番を変えられます。同じ言葉をもう一度押すと、その中が開きます。'),
-    P.length?null:el('button',{class:'del',onclick:()=>{const o=T;T=parse(W0);saveT();edit();toast('最初の選択肢に戻しました。',['取り消し',()=>{T=o;saveT();edit()}])}},'初期化'));
-  $('eleft').replaceChildren(card);
-  const find=p=>{let m=T;return p.map(x=>m=m.c.find(y=>y.n===x))};
-  $('efav').replaceChildren(el('b',{},'よく使う'),...favs().map(p=>{const q=find(p);return el('button',{class:'dotc',style:cv1(p[0]),onclick:()=>go(q.slice(0,-1),q.at(-1))},p.at(-1))}));
-  $('ecrumb').replaceChildren(...[P.length?el('button',{class:'bk',onclick:()=>go(P.slice(0,-1),P.at(-1))},'戻る'):null,el('b',{class:'tag aim'},'編集'),el('span',{},P.length?P.map(x=>x.n).join(' › '):'どんな匂い')].filter(Boolean));
-  $('eopts').replaceChildren(...L.map(x=>el('button',{class:'w'+(x===X?' pick':''),style:cv1(root(x)),onclick:()=>x===X&&x.c.length?go([...P,x]):go(P,x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null,x.f?el('i',{class:'star','aria-label':'よく使う'},'★'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d))),
-    el('button',{class:'w new'+(X==='new'?' pick':''),onclick:()=>go(P,'new')},el('b',{},'＋ 追加'),el('span',{},P.length?`「${n.n}」の中に足す`:'分類を足す')));
-  if($('edit').hidden)show('edit');if(X==='new')$('enew').focus()};
+  if(t){const i=sib.indexOf(t),field=(l,v,f,o={})=>{const a=el('input',{'aria-label':l,autocomplete:'off',...o});a.value=v;a.oninput=()=>f(a.value.trim(),a);a.onkeydown=ent(a=>a.blur());return[a,el('label',{class:'f'},el('b',{},l),a)]};
+    const[nm,nf]=field('言葉',t.n,v=>{if(!v||v===t.n||sib.some(y=>y!==t&&y.n===v))return;if(!up.length)t.k=col(t.n);t.n=v;saveT();right()});
+    nm.onblur=()=>{const v=nm.value.trim();if(v!==t.n){if(v)same();nm.value=t.n}};
+    const mv=(d,l,a)=>{const b=el('button',{'aria-label':a,onclick:()=>{sib.splice(i,1);sib.splice(i+d,0,t);saveT();edit(P,X)}},l);b.disabled=!sib[i+d];return b};
+    let sub=null;if(X){const a=el('input',{id:'esub','aria-label':t.n+'の中に足す言葉',autocomplete:'off',placeholder:'もっと詳しい言葉'}),add=()=>{const v=a.value.trim();if(!v)return a.focus();t.c.push({n:v,d:'',f:'',c:[]});saveT();go([...P,t]);$('enew').focus()};a.onkeydown=ent(add);sub=el('div',{class:'f'},el('b',{},'この中に足す'),el('div',{class:'addr'},a,el('button',{onclick:add},'追加')))}
+    card=el('div',{class:'now1 on'},nf,X?field('説明',t.d,v=>{t.d=v;saveT();right()},{placeholder:'なくてもよい'})[1]:null,
+      el('div',{class:'f'},el('b',{},'順番'),el('div',{class:'ord'},mv(-1,'←','前へ動かす'),el('span',{},`${i+1} / ${sib.length}`),mv(1,'→','後へ動かす'))),sub,
+      el('button',{class:'del',onclick:()=>{sib.splice(i,1);saveT();go(up);toast(`「${t.n}」を消しました。`,['元に戻す',()=>{sib.splice(i,0,t);saveT();edit(P,X)}])}},'削除'))}
+  else card=el('div',{class:'now1'},el('div',{class:'sub'},'測定中と同じように押すと、中が開きます。開いた分類や選んだ言葉は、ここで直せます。星を押すと「よく使う」に入ります。'),
+    el('button',{class:'del',onclick:()=>{const o=T;T=parse(W0);saveT();edit();toast('最初の選択肢に戻しました。',['取り消し',()=>{T=o;saveT();edit()}])}},'初期化'));
+  $('eleft').replaceChildren(card);right();if($('edit').hidden)show('edit')};
 $('toedit').onclick=()=>edit();
 const marks=()=>{$('ticks').replaceChildren(...(S.t0==null?[]:S.es.filter(e=>at(e)>=0&&at(e)<=264e4).map(e=>el('u',{style:`${col(e.w[0]?.[0])?'background:'+col(e.w[0][0])+';':''}left:${at(e)/264e2}%;width:${Math.max(0,(e.en||(S.done?e.ts:Date.now()))-e.ts)/264e2}%`}))))};
 
