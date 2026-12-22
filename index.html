@@ -48,7 +48,7 @@ header{padding:10px 18px 12px;display:grid;gap:8px}
 #recs .dot{width:14px;height:14px;border-radius:50%;background:var(--mid)}#recs.on .dot{background:var(--rec)}
 audio{width:100%;height:48px}#recs .meter{width:70px;flex:none}#recs:not(.on) .meter{display:none}#recb::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rec);margin-right:8px}
 header.now{background:var(--ink);color:var(--on)}header.now .bar{background:#8885}header.now .bar .win{background:var(--on);opacity:.35}header.now .bar .pos,header.now .bar u{background:var(--on)}
-header.now button:not(#clock){background:#8885;color:inherit}
+header.now button:not(#clock){box-shadow:inset 0 0 0 1.5px #8889}
 .bar{position:relative;height:16px;background:var(--soft);border-radius:4px}
 .bar .win{position:absolute;inset:0 20.45% 0 9.09%;background:var(--mid)}
 .bar .pos{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
@@ -57,7 +57,12 @@ main{display:grid;grid-template-columns:372px minmax(0,1fr);min-height:0}
 #left{display:flex;flex-direction:column;gap:12px;padding:6px 8px 12px 18px;min-height:0}
 #cur{display:grid;gap:10px;overflow-y:auto;overscroll-behavior:contain;flex:0 1 auto}
 .now1{background:var(--soft);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
-.now1 button{background:var(--bg)}.now1 button[aria-pressed=true]{background:var(--ink)}
+#next{flex:none;min-height:60px;font-size:19px;font-weight:700;background:var(--bg);border:2.5px solid var(--ink)}
+.now1.on{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.now1.min{padding:10px 12px;gap:8px}.now1.min .t{font-size:18px}.now1.min button.end{min-height:44px;font-size:16px;padding:0 14px}.now1.min .st button{min-height:44px}
+.now1 .two{gap:6px}.now1 .two .st{flex:0 0 132px;gap:4px}.now1 .two .st button{padding:0}.now1 .two .go{flex:1 1 110px;min-width:0;padding:0 10px}
+.now1 .go{justify-content:flex-start;text-align:left;min-height:44px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#crumb .hold{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:62%}
 .now1 .t{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
 .now1 .n{font-size:20px;font-weight:700;line-height:1.35}
 .now1 button.end{background:var(--ink);min-height:60px;font-size:19px}
@@ -89,10 +94,33 @@ dialog form,dialog>div{display:grid;gap:16px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:12px;padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:9;max-width:92vw}#toast button{background:#8886;color:inherit}
 #run:not([hidden])~#toast{left:18px;bottom:72px;transform:none;max-width:346px}
 #crumb.top0{min-height:30px}
+/* ボタンの見た目は役割で分ける
+   黒＝記録を進める／灰の面＝匂いの言葉（丸い形はよく使う）／つながった3つ＝強さ／点線＝選びかけ／細い枠＝画面の操作／下線＝消す／赤＝録音 */
+button{background:none;box-shadow:inset 0 0 0 1.5px var(--mid)}
+button.main,button[aria-pressed=true]{box-shadow:none}
+#clock,.w,#fav button,.e,#toast button{box-shadow:none}
+.w,#fav button{background:var(--soft)}.w:active,#fav button:active{background:var(--mid)}
+#fav button{border-radius:22px}
+#next{background:var(--ink);color:var(--on);border:0;box-shadow:none}#next::before{content:'＋';margin-right:8px}
+.now1 button,.now1 button.main{background:var(--bg)}
+.now1 button.end{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.now1 button.end::before{content:'';display:inline-block;width:.72em;height:.72em;background:currentColor;border-radius:2px;margin-right:9px}
+.st,.now1 .two .st{gap:0;border-radius:10px;overflow:hidden;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--mid)}
+.st button{border-radius:0;box-shadow:none}.st button+button{border-left:1.5px solid var(--mid)}
+.now1 .st button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+.now1 .ws button{background:var(--bg);box-shadow:none;border-radius:20px;padding:0 14px}
+.now1 .go{background:var(--bg);box-shadow:none}
+.now1 .go.hold,#crumb .hold{background:none;box-shadow:none;border:2px dashed var(--sub);font-weight:700}
+button.del,.now1 button.del{box-shadow:none;background:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;color:var(--sub);padding:0 8px}
+#own #padx{background:var(--bg)}
+#crumb button:first-child:not(.hold):not(.main)::before{content:'‹';margin-right:6px}
+#recb{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:700}
+#miss::before{content:'!';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor;font-size:13px;font-weight:700;line-height:1;margin-right:8px}
+.pl.on::before{content:'■'!important}.pl::before{content:'▶';font-size:.7em;margin-right:7px;vertical-align:.1em}
 @media(max-height:780px){#pad{height:106px}#opts{grid-auto-rows:minmax(70px,auto)}.w{padding:5px 14px}}
-@media(max-width:1000px){main{grid-template-columns:300px minmax(0,1fr)}#opts{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));grid-auto-rows:minmax(70px,auto)}.w{padding:5px 12px}.w b{font-size:18px}#fav button{padding:0 10px;font-size:15px}#clock{font-size:46px}#state{font-size:18px}.top{gap:12px}.top button:not(#clock){padding:0 12px}#recs.off:has(#recb:not([hidden])) .dot,#recs.off:has(#recb:not([hidden])) #rect{display:none}#recs .meter{width:44px}#run:not([hidden])~#toast{max-width:274px}}
+@media(max-width:1000px){.now1 .two .st{flex-basis:102px}.now1 .two .go{padding:0 6px;font-size:15px}main{grid-template-columns:300px minmax(0,1fr)}#opts{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));grid-auto-rows:minmax(70px,auto)}.w{padding:5px 12px}.w b{font-size:18px}#fav button{padding:0 10px;font-size:15px}#clock{font-size:46px}#state{font-size:18px}.top{gap:12px}.top button:not(#clock){padding:0 12px}#recs.off:has(#recb:not([hidden])) .dot,#recs.off:has(#recb:not([hidden])) #rect{display:none}#recs .meter{width:44px}#run:not([hidden])~#toast{max-width:274px}}
 @media(max-width:800px){main{grid-template-columns:236px minmax(0,1fr)}#opts{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.w b{font-size:16.5px}.w b i{margin-left:3px}#left{padding-left:12px}.now1{padding:10px}.now1 .t{font-size:19px}.now1 button{padding:0 10px}.st small{display:none}.e{grid-template-columns:92px minmax(0,1fr) 16px}#miss{padding:0 6px;font-size:14px}#recs .meter{display:none}}
-@media(max-width:640px){#run{height:auto;overflow:visible}main{grid-template-columns:minmax(0,1fr)}#left{padding:6px 14px;order:2}#cur{max-height:none}#log{max-height:200px;min-height:0;flex:none}#right{padding:6px 14px 10px}#opts{overflow:visible;grid-template-columns:1fr 1fr}.st small{display:inline}.ed{grid-template-columns:1fr auto auto}.ed input{grid-column:1/-1}.top{flex-wrap:wrap}#info{flex:1 1 180px}header{position:sticky;top:0;background:var(--bg);z-index:3}#fav{flex-wrap:nowrap;overflow-x:auto}#fav>*{flex:none}#run:not([hidden])~#toast{left:14px;right:14px;bottom:14px;max-width:none}}
+@media(max-width:640px){#run{height:auto;overflow:visible}main{grid-template-columns:minmax(0,1fr)}#left{padding:6px 14px;order:2}#cur{max-height:none}#log{max-height:200px;min-height:0;flex:none}#right{padding:6px 14px 10px}#opts{overflow:visible;grid-template-columns:1fr 1fr}.st small{display:inline}.ed{grid-template-columns:1fr auto auto}.ed input{grid-column:1/-1}.top{flex-wrap:wrap}#info{flex:1 1 180px}header{position:sticky;top:0;background:var(--bg);z-index:3}#fav{flex-wrap:nowrap;overflow-x:auto}#fav>*{flex:none}#next{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4}#run{padding-bottom:88px}#run:not([hidden])~#toast{left:14px;right:14px;bottom:88px;max-width:none}}
 </style>
 </head>
 <body>
@@ -101,9 +129,9 @@ dialog form,dialog>div{display:grid;gap:16px}
   <h1>匂い嗅ぎ記録</h1>
   <div class="f"><label for="sample">試料の名前</label><input id="sample" class="big" autocomplete="off" placeholder="例　かつおだし"></div>
   <div class="f"><b>この測定の何本目ですか</b><div class="step"><button id="nd" aria-label="1つ減らす">−</button><b id="nth"></b><button id="nu" aria-label="1つ増やす">＋</button></div></div>
-  <div class="f"><button class="main big" id="go">MS が動く前から始める</button><button class="big" id="go2">途中から始める</button><div class="sub">どちらも、押すと録音が始まります。途中からの時は、次の画面で今の MS の時間を入れます。</div></div>
+  <div class="f"><button class="main big" id="go">最初から</button><button class="big" id="go2">途中から</button><div class="sub">MS が動く前なら「最初から」、もう動いていれば「途中から」。どちらも、押すと録音が始まります。</div></div>
   <div class="f" style="margin-top:20px"><h2>これまでの記録</h2><div id="sets"></div></div>
-  <div class="f"><h2>匂いの選択肢</h2><div class="set"><div class="sub">「甘い」「香ばしい」などの言葉を、足したり変えたりできます。</div><button id="toedit">編集する</button></div></div>
+  <div class="f"><h2>匂いの選択肢</h2><div class="set"><div class="sub">「甘い」「香ばしい」などの言葉を、足したり変えたりできます。</div><button id="toedit">編集</button></div></div>
 </div>
 
 <div id="run" hidden>
@@ -111,18 +139,19 @@ dialog form,dialog>div{display:grid;gap:16px}
     <div class="top">
       <button id="clock" aria-label="MS の時間を合わせる">--:--</button>
       <div id="info"><div id="state"></div><div class="sub" id="what" style="color:inherit"></div></div>
-      <div id="recs"><span class="dot"></span><span id="rect"></span><div class="meter"><i id="lv1"></i></div><button id="recb" hidden>録音する</button></div>
-      <button id="sync">時間合わせ</button><button id="end">終わる</button>
+      <div id="recs"><span class="dot"></span><span id="rect"></span><div class="meter"><i id="lv1"></i></div><button id="recb" hidden>録音</button></div>
+      <button id="sync">時間合わせ</button><button id="end">終了</button>
     </div>
     <div class="bar" id="bar" aria-hidden="true"><span class="win"></span><span id="ticks"></span><span class="pos" id="pos"></span></div>
   </header>
   <main>
     <div id="left">
+      <button id="next" hidden>次の匂い</button>
       <div id="cur"></div>
       <div id="log"></div>
-      <button id="miss">装置のボタンを押し間違えた</button>
+      <button id="miss">押し間違い</button>
     </div>
-    <div id="right"><div id="fav"></div><div id="crumb"></div><div id="opts"></div><div id="own"><div id="padw"><canvas id="pad" aria-label="自由記述の手書き"></canvas><span id="hint"></span><button id="padx">手書きを消す</button></div><input id="ownw" autocomplete="off" aria-label="自由記述"><button id="ownb">入れる</button></div></div>
+    <div id="right"><div id="fav"></div><div id="crumb"></div><div id="opts"></div><div id="own"><div id="padw"><canvas id="pad" aria-label="自由記述の手書き"></canvas><span id="hint"></span><button id="padx" class="del">消去</button></div><input id="ownw" autocomplete="off" aria-label="自由記述"><button id="ownb">追加</button></div></div>
   </main>
 </div>
 
@@ -131,11 +160,11 @@ dialog form,dialog>div{display:grid;gap:16px}
 
 <dialog id="dlg"><div>
   <h2>MS の時間を合わせる</h2>
-  <button class="main big" id="zero">MS が今動き出した</button>
+  <div class="f" id="top0"><b>MS がまだ動いていない時</b><span class="sub">MS が動き出した瞬間に押します。</span><button class="main big" id="zero">開始</button></div>
   <div class="f" id="mid"><b>MS がもう動いている時</b><div class="sub">少し先の時間を入れておき、モニターがその時間になった瞬間に押します。</div>
     <div id="clk"><input id="mm" inputmode="numeric" maxlength="2" aria-label="分"><span>分</span><input id="ss" inputmode="numeric" maxlength="2" aria-label="秒"><span>秒</span></div>
-    <button id="setclk" class="big">今、この時間</button></div>
-  <div class="f" id="fine"><b>ずれを直す</b><div class="row"><button data-d="-1">1秒戻す</button><button data-d="1">1秒進める</button><span id="dclk" style="font-weight:700;font-size:20px"></span></div></div>
+    <button id="setclk" class="big">決定</button></div>
+  <div class="f" id="fine"><b>ずれを直す</b><div class="row"><button data-d="-1">−1秒</button><button data-d="1">＋1秒</button><span id="dclk" style="font-weight:700;font-size:20px"></span></div></div>
   <div class="f"><b>マイク</b><select id="msel" aria-label="マイク"></select><div class="meter" style="flex:none"><i id="lv0"></i></div><span class="sub" id="micmsg"></span></div>
   <button id="dx">閉じる</button>
 </div></dialog>
@@ -362,11 +391,11 @@ const startRec=async()=>{
     const m=mime(),set=S;let me;try{me=mr=new MediaRecorder(stream,m?{mimeType:m,audioBitsPerSecond:64000}:{})}catch{me=mr=new MediaRecorder(stream)}
     const rec={id:'r'+Date.now(),start:Date.now(),mime:me.mimeType||m||'audio/mp4'};let n=0;chunks[rec.id]=[];bytes=0;heard=!an;zero=0;recAt=last=Date.now();me.drop=async()=>{if(heard)return;set.recs=set.recs.filter(x=>x!==rec);delete chunks[rec.id];save();await tx('chunks','readwrite',o=>o.delete(IDBKeyRange.bound([rec.id,0],[rec.id,1e9]))).catch(()=>{})};
     me.onstart=()=>{rec.start=recAt=Date.now();save()};
-    me.onerror=e=>say(`録音が止まりました。右上の「録音する」を押してください。（${e.error?.name||'error'}）`);
+    me.onerror=e=>say(`録音が止まりました。右上の「録音」を押してください。（${e.error?.name||'error'}）`);
     me.ondataavailable=e=>{if(!e.data.size)return;if(!n){set.recs.push(rec);if(e.data.type)rec.mime=e.data.type;if(S===set)save();else tx('sets','readwrite',o=>o.put(JSON.parse(JSON.stringify(set))))}
-      bytes+=e.data.size;last=Date.now();chunks[rec.id].push(e.data);const k=n++;e.data.arrayBuffer().then(b=>tx('chunks','readwrite',o=>o.put({rec:rec.id,n:k,b}))).catch(()=>toast('録音を端末に保存できません。終わったらすぐ「録音を保存」を押してください。'))};
+      bytes+=e.data.size;last=Date.now();chunks[rec.id].push(e.data);const k=n++;e.data.arrayBuffer().then(b=>tx('chunks','readwrite',o=>o.put({rec:rec.id,n:k,b}))).catch(()=>toast('録音を端末に保存できません。終わったらすぐ「保存」を押してください。'))};
     me.start(1000);
-    setTimeout(()=>{if(mr===me&&me.state==='recording'&&!bytes)say('マイクから音が届いていません。ほかのアプリの録音や通話を終えて、右上の「録音する」を押してください。')},6000)
+    setTimeout(()=>{if(mr===me&&me.state==='recording'&&!bytes)say('マイクから音が届いていません。ほかのアプリの録音や通話を終えて、右上の「録音」を押してください。')},6000)
   }catch(e){say(`録音を始められませんでした。（${e.name}）`)}finally{begin=false}};
 const stopRec=()=>new Promise(r=>{if(!mr||mr.state==='inactive')return r();mr.onstop=()=>setTimeout(r,60);mr.stop()});
 const offMic=()=>{stream?.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=an=null};
@@ -382,7 +411,7 @@ let tt=0;const toast=(s,b)=>{const t=$('toast');t.replaceChildren(s);if(b)t.appe
 const setN=n=>{nth=Math.max(1,n);$('nth').textContent=nth+'本目';$('nd').disabled=nth<2};$('nd').onclick=()=>{setN(nth-1);keep()};$('nu').onclick=()=>{setN(nth+1);keep()};
 const keep=()=>{try{localStorage.setItem('sniff',JSON.stringify({s:$('sample').value,nth,day:new Date().toDateString(),live:$('run').hidden?null:S?.id}))}catch{}};
 const show=v=>{for(const i of['home','run','rev','edit'])$(i).hidden=i!==v;scrollTo(0,0);if(v==='home')home()};navigator.storage?.persist?.();
-const home=()=>{const L=[...sets].sort((a,b)=>b.id<a.id?-1:1);$('sets').replaceChildren(...(L.length?L.map(s=>el('div',{class:'set'},el('div',{},el('b',{},`${s.sample||'試料名なし'}　測定${s.nth}本目`),el('div',{class:'sub'},`${new Date(s.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}　匂い ${s.es.length}件　${s.recs.length?'録音あり':'録音なし'}`)),el('div',{class:'row'},el('button',{onclick:()=>review(s)},'見直す')))):[el('div',{class:'sub'},'まだありません。')]))};
+const home=()=>{const L=[...sets].sort((a,b)=>b.id<a.id?-1:1);$('sets').replaceChildren(...(L.length?L.map(s=>el('div',{class:'set'},el('div',{},el('b',{},`${s.sample||'試料名なし'}　測定${s.nth}本目`),el('div',{class:'sub'},`${new Date(s.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}　匂い ${s.es.length}件　${s.recs.length?'録音あり':'録音なし'}`)),el('div',{class:'row'},el('button',{onclick:()=>review(s)},'見直し')))):[el('div',{class:'sub'},'まだありません。')]))};
 $('sample').oninput=keep;
 const begins=async mid=>{S={id:'s'+Date.now(),at:Date.now(),sample:$('sample').value.trim(),nth,t0:null,es:[],recs:[]};sets.push(S);sel=null;fix=false;run();save();$('fine').hidden=true;$('micmsg').textContent='マイクを準備しています';ask(mid?'mid':'top');await startRec()};
 $('go').onclick=()=>begins(false);$('go2').onclick=()=>begins(true);
@@ -394,38 +423,53 @@ let path=[],draft=null;
 const done=()=>{if(sel){const u=new Set();sel.w=sel.w.filter(p=>!u.has(p.join(J))&&u.add(p.join(J)))}path=[];draft=null;panel()};
 /* 1つの匂い＝1件。ts が始まり、en が終わり。分類・よく使う・手書きのどれも、触れた瞬間が始まりになる */
 let fix=false;
-const OK=[1,2,3].map(n=>({n:'正しくは '+n,d:S1[n],f:'',c:[]})),M={n:'装置の押し間違い',c:[{n:'余計に押した',d:'匂っていないのに押した',c:[]},{n:'強さの間違い',d:'',c:OK},{n:'押し忘れた',d:'匂ったのに押していない',c:[]},{n:'押すのが遅れた',d:'',c:[]},{n:'離すのが遅れた',d:'',c:[]}]};
+const OK=[1,2,3].map(n=>({n:'正解'+n,d:S1[n],f:'',c:[]})),M={n:'装置の押し間違い',c:[{n:'余分',d:'匂っていないのに押した',c:[]},{n:'強さ違い',d:'',c:OK},{n:'押し忘れ',d:'匂ったのに押していない',c:[]},{n:'押し遅れ',d:'匂ってから遅れて押した',c:[]},{n:'離し遅れ',d:'消えてから遅れて離した',c:[]}]};
 const live=()=>S.done?[]:S.es.filter(e=>!e.en);
 const all=()=>{cur();log();marks();panel()};
-const start=()=>{if(S.done){toast('直す記録を左から選んでください。');return null}done();const e={id:'e'+Date.now()+Math.random().toString(36).slice(2,5),ts:Date.now(),en:null,w:[],s:0,ink:''};S.es.push(e);sel=e;fix=false;touch();all();save();return e};
+/* 選んでいる途中で次の匂いへ移っても、選んだ所まで残し（q）、あとで続きから選べる */
+let again=false;
+const hold=()=>{if(draft&&sel)sel.q=1;again=false};
+const open=e=>!!e.q||(!e.w.length&&!e.ink&&!e.m);
+const resume=e=>{pick(e);fix=!!e.en||S.done;again=true;
+  if(e.m&&!e.w.length)path=[M];
+  else if(e.q){draft=e.w.at(-1);let n=e.m?M:T;path=e.m?[M]:[];for(const x of draft){n=n.c.find(y=>y.n===x);if(!n)break;path.push(n)}if(!n||!n.c.length){path=[];draft=null}}
+  delete e.q;chg()};
+const fin=e=>{if((e.m||again)&&!S.done)rest()};
+const start=()=>{if(S.done){toast('直す記録を左から選んでください。');return null}hold();done();const e={id:'e'+Date.now()+Math.random().toString(36).slice(2,5),ts:Date.now(),en:null,w:[],s:0,ink:''};S.es.push(e);sel=e;fix=false;touch();all();save();return e};
 const want=()=>sel&&(fix||!sel.w.length)?sel:start();
 const miss=()=>{const e=start();if(!e)return;e.m=true;e.en=e.ts;fix=true;path=[M];chg()};
 $('miss').onclick=miss;
-const rest=()=>{done();fix=false;sel=live().at(-1)||null;all()};
-const end=e=>{if(sel===e)done();e.en=Date.now();touch();save();sel===e?rest():all()};
+const rest=()=>{again=false;done();fix=false;sel=live().at(-1)||null;all()};
+const end=e=>{e.en=Date.now();touch();save();if(sel===e&&draft){fix=again=true;all()}else if(sel===e)rest();else all()};
+$('next').onclick=()=>{$('ownw').blur();start()};
 const chg=()=>{touch();all();save()};
-const tap=n=>{const e=draft?sel:want();if(!e)return;if(draft)draft.push(n.n);else e.w.push(draft=[n.n]);path.push(n);if(!n.c.length)done();chg();if(e.m&&!n.c.length&&!S.done)rest()};
+const tap=n=>{const e=draft?sel:want();if(!e)return;if(draft)draft.push(n.n);else e.w.push(draft=[n.n]);path.push(n);if(!n.c.length)done();chg();if(!n.c.length)fin(e)};
 const back=()=>{if(!draft){done();return chg()}path.pop();draft.pop();if(!draft.length){sel.w.splice(sel.w.indexOf(draft),1);draft=null}chg()};
-const quick=p=>{const e=want();if(!e)return;e.w.push([...p]);done();chg()};
+const quick=p=>{const e=path.length&&!S.done?start():want();if(!e)return;e.w.push([...p]);done();chg();fin(e)};
 const free=()=>{const v=$('ownw').value.trim();if(!v)return;const par=path.at(-1)||T,e=draft?sel:want();if(!e)return;$('ownw').value='';$('ownw').blur();if(draft)draft.push(v);else e.w.push([v]);done();chg();
-  if(e.m){if(!S.done)rest();return}
-  if(!par.c.some(x=>x.n===v))toast(`「${v}」を${par===T?'最初の画面':'「'+par.n+'」'}の選択肢に加えますか`,['加える',()=>{par.c.push({n:v,d:'',f:'',c:[]});saveT();panel()}])};
+  const par0=e.m;fin(e);if(par0)return;
+  if(!par.c.some(x=>x.n===v))toast(`「${v}」を${par===T?'最初の画面':'「'+par.n+'」'}の選択肢に加えますか`,['追加',()=>{par.c.push({n:v,d:'',f:'',c:[]});saveT();panel()}])};
 const favs=()=>{const o=[],go=(n,p)=>n.c.forEach(x=>{const q=[...p,x.n];if(x.f&&!o.some(z=>z.at(-1)===x.n))o.push(q);go(x,q)});go(T,[]);return o};
-const pick=e=>{done();sel=e;fix=!!e&&(S.done||!!e.en);touch();all()};
+const pick=e=>{hold();done();sel=e;fix=!!e&&(S.done||!!e.en);touch();all()};
 const kill=e=>{if(sel===e)done();S.es.splice(S.es.indexOf(e),1);save();rest();toast('1件取り消しました。',['元に戻す',()=>{S.es.push(e);S.es.sort((a,b)=>a.ts-b.ts);pick(e);save()}])};
-const card=e=>{const on=!e.en&&!S.done;return el('div',{class:'now1'},
-    el('div',{class:'row',style:'justify-content:space-between;flex-wrap:nowrap;gap:6px'},el('span',{class:'t'},span(e)+(on?'　':''),on?el('span',{class:'dur','data-ts':e.ts},len(Date.now()-e.ts)):''),el('div',{class:'row',style:'flex-wrap:nowrap;gap:6px'},el('button',{onclick:()=>kill(e)},'取り消す'),on?null:el('button',{onclick:()=>{fix=false;rest()}},'閉じる'))),
+const word=e=>e.w.map(w=>w.at(-1)).join('、')||(e.ink?'手書き':'');
+const mini=e=>el('div',{class:'now1 min'},
+    el('div',{class:'row',style:'justify-content:space-between;flex-wrap:nowrap;gap:6px'},el('span',{class:'t'},tm(e)+'　',el('span',{class:'dur','data-ts':e.ts},len(Date.now()-e.ts))),el('button',{class:'end main',onclick:()=>end(e)},'匂い終わり')),
+    el('div',{class:'row two'},el('button',{class:'go'+(open(e)?' hold':''),onclick:()=>open(e)?resume(e):pick(e)},open(e)?(word(e)?'続き '+word(e):'選択'):word(e)),
+      el('div',{class:'st',role:'group','aria-label':'強さ'},...[1,2,3].map(n=>el('button',{'aria-pressed':e.s===n,'aria-label':'強さ'+n+S1[n],onclick:()=>{e.s=e.s===n?0:n;touch();cur();log();save()}},String(n))))));
+const card=e=>{const on=!e.en&&!S.done;if(on&&e!==sel)return mini(e);return el('div',{class:'now1'+(e===sel&&(live().length>1||fix)?' on':'')},
+    el('div',{class:'row',style:'justify-content:space-between;gap:6px'+(on?';flex-wrap:nowrap':'')},el('span',{class:'t'},span(e)+(on?'　':''),on?el('span',{class:'dur','data-ts':e.ts},len(Date.now()-e.ts)):''),el('div',{class:'row',style:'flex-wrap:nowrap;gap:6px'},el('button',{class:'del',onclick:()=>kill(e)},'取り消し'),on?null:el('button',{onclick:()=>{fix=false;rest()}},'閉じる'))),
     el('div',{class:'ws'},...(e.w.length?e.w.map(w=>el('button',{'aria-label':w.join(J)+'を外す',onclick:()=>{if(w===draft)done();e.w.splice(e.w.indexOf(w),1);sel=e;chg()}},w.join(J)+' ×')):[el('span',{class:'n'},e.m?'装置の押し間違い':e.ink?'手書き':'右から選ぶ')])),
     e.m?null:el('div',{class:'st',role:'group','aria-label':'強さ'},...[1,2,3].map(n=>el('button',{'aria-pressed':e.s===n,onclick:()=>{e.s=e.s===n?0:n;touch();cur();log();save()}},String(n),el('small',{},S1[n])))),
-    on?el('button',{class:'end main',onclick:()=>end(e)},'匂い終わり'):e.en&&!e.m&&!S.done?el('button',{onclick:()=>{e.en=null;pick(e);save()}},'終わりを取り消して続ける'):null)};
-const cur=()=>{ink();const L=live().reverse();if(fix&&sel)L.unshift(sel);
+    on?el('button',{class:'end main',onclick:()=>end(e)},'匂い終わり'):e.en&&!e.m&&!S.done?el('button',{onclick:()=>{e.en=null;pick(e);save()}},'再開'):null)};
+const cur=()=>{ink();$('next').hidden=S.done||!(sel||live().length);const L=live().reverse();if(fix&&sel)L.unshift(sel);
   $('cur').replaceChildren(...(L.length?L.map(card):[el('div',{class:'now1'},el('div',{class:'sub'},S.done?'直す記録を下から選ぶ。':'匂ったら、右の分類を押すか、右下に手で書く。その瞬間が匂いの始まりになる。匂わなくなったら「匂い終わり」を押す。'))]))};
-const log=()=>{$('log').replaceChildren(...[...S.es].reverse().filter(e=>e.en||S.done).map(e=>el('button',{class:'e','aria-current':fix&&e===sel,onclick:()=>pick(e)},el('b',{},span(e)),el('span',{},name(e)),el('em',{},e.s?String(e.s):''))))};
+const log=()=>{$('log').replaceChildren(...[...S.es].reverse().filter(e=>e.en||S.done).map(e=>el('button',{class:'e','aria-current':fix&&e===sel,onclick:()=>open(e)&&!S.done?resume(e):pick(e)},el('b',{},span(e)),el('span',{},name(e)+(e.q?'（途中）':'')),el('em',{},e.s?String(e.s):''))))};
 
 /* 自由記述の手書き。線は「x,y x,y;…」の文字で持つ（横780を基準にした座標） */
 const IW=780,cv=$('pad');let pen=false,g=null;try{pen=localStorage.getItem('sniff-pen')==='1'}catch{}
 const draw=(c,s,w,ht)=>{const r=devicePixelRatio||1;c.width=w*r;c.height=ht*r;const g=c.getContext('2d'),k=Math.min(1,w/IW)*r;g.strokeStyle=getComputedStyle(document.body).color;g.lineWidth=2.2*r;g.lineCap=g.lineJoin='round';for(const l of s.split(';')){if(!l)continue;const p=l.split(' ').map(q=>q.split(',').map(v=>v*k));g.beginPath();g.moveTo(...p[0]);p.length<2?g.lineTo(p[0][0]+.1,p[0][1]):p.slice(1).forEach(q=>g.lineTo(...q));g.stroke()}return g};
-const hint=()=>{$('hint').hidden=!!sel?.ink;$('padx').hidden=!sel?.ink;$('hint').textContent=(path.length?`自由記述（${path.at(-1).n}の中）　`:'自由記述　')+'ここに手書き'};
+const hint=()=>{$('hint').hidden=!!sel?.ink;$('padx').hidden=!sel?.ink;$('hint').textContent=(path.length?`自由記述（${path.at(-1).n}の中）　`:'自由記述　')+(sel&&!sel.m&&!path.length?`${tm(sel)} の匂いに手書き`:'ここに手書き')};
 const ink=()=>{if($('run').hidden)return;g=draw(cv,sel?.ink||'',cv.clientWidth,cv.clientHeight);hint()};
 {let id=null,l=[],last,e=null;const kk=()=>Math.min(1,cv.clientWidth/IW),pt=v=>{const b=cv.getBoundingClientRect();return[v.clientX-b.left,v.clientY-b.top].map(x=>Math.round(x/kk()*10)/10)};
   for(const t of['touchstart','touchmove'])cv.addEventListener(t,v=>v.preventDefault(),{passive:false});
@@ -438,7 +482,7 @@ addEventListener('resize',()=>ink());
 /* 選択肢 */
 const panel=()=>{const n=path.at(-1)||T;
   $('fav').replaceChildren(...(f=>f.length?[el('b',{},'よく使う'),...f.map(p=>el('button',{onclick:()=>quick(p)},p.at(-1)))]:[])(favs()));
-  $('crumb').replaceChildren(...(path.length?[el('button',{onclick:back},'戻る'),el('span',{},path.map(x=>x.n).join(' › ')),el('button',{class:'main',onclick:()=>{const m=sel?.m;done();chg();if(m&&!S.done)rest()}},'ここまでで決める')]:[el('span',{},fix&&sel?`${tm(sel)} の匂いに足す`:'どんな匂い')]));
+  $('crumb').replaceChildren(...(path.length?[el('button',{onclick:back},'戻る'),el('span',{},path.map(x=>x.n).join(' › ')),el('button',{class:'main',onclick:()=>{const e=sel;done();chg();if(e)fin(e)}},'決定')]:[el('span',{},fix&&sel?`${tm(sel)} の匂いに足す`:sel&&!sel.w.length&&!S.done?`${tm(sel)} の匂い`:'どんな匂い'),(e=>e?el('button',{class:'hold',onclick:()=>resume(e)},`続き　${tm(e)} ${word(e)}`.trim()):null)(S.done||fix?null:S.es.filter(e=>open(e)&&(e!==sel||e.q)).at(-1))].filter(Boolean)));
   $('crumb').className=path.length?'':'top0';
   $('opts').replaceChildren(...n.c.map(x=>el('button',{class:'w',onclick:()=>tap(x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d))),...(!path.length&&!S.done&&!(sel&&!sel.w.length)&&!fix?[el('button',{class:'w',onclick:()=>start()},el('b',{},'わからない'),el('span',{},'時間だけ先に残す'))]:[]));
   $('opts').scrollTop=0;$('ownw').placeholder='文字で入れる';hint()};
@@ -447,13 +491,13 @@ $('ownb').onclick=free;$('ownw').onfocus=$('ownw').oninput=()=>touch();$('ownw')
 const edit=(P=[])=>{const n=P.at(-1)||T,L=n.c,re=()=>{saveT();edit(P)},inp=el('input',{placeholder:'新しい言葉','aria-label':'新しい言葉',autocomplete:'off'}),add=()=>{const v=inp.value.trim();if(!v)return;if(L.some(x=>x.n===v))return toast('同じ言葉がもうあります。');L.push({n:v,d:'',f:'',c:[]});re()};
   inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)add()};
   $('edit').replaceChildren(
-    el('div',{class:'row',style:'justify-content:space-between'},el('h1',{},'選択肢を編集する'),el('button',{onclick:()=>show('home')},'最初の画面へ')),
+    el('div',{class:'row',style:'justify-content:space-between'},el('h1',{},'選択肢を編集する'),el('button',{onclick:()=>show('home')},'ホーム')),
     el('div',{class:'row'},...(P.length?[el('button',{onclick:()=>edit(P.slice(0,-1))},'戻る'),el('h2',{},P.map(x=>x.n).join(' › '))]:[el('span',{class:'sub'},'「よく使う」を黒くした言葉は、いつも上に並び、1回で選べます。')])),
     el('div',{},...L.map((x,i)=>{const nm=el('input',{'aria-label':'言葉',autocomplete:'off'});nm.value=x.n;nm.onchange=()=>{const v=nm.value.trim();if(v&&!L.some(y=>y!==x&&y.n===v)){x.n=v;saveT()}else nm.value=x.n};
       const fv=el('button',{'aria-pressed':!!x.f,onclick:()=>{x.f=x.f?'':'d';re()}},'よく使う'),mv=(d,l,a)=>{const b=el('button',{'aria-label':x.n+a,onclick:()=>{L.splice(i,1);L.splice(i+d,0,x);re()}},l);b.disabled=!L[i+d];return b};
-      return el('div',{class:'ed'},nm,fv,el('div',{class:'k'},mv(-1,'↑','を上へ'),mv(1,'↓','を下へ')),el('button',{onclick:()=>edit([...P,x])},x.c.length?`中の言葉 ${x.c.length}`:'中に足す'),el('button',{onclick:()=>{L.splice(i,1);re();toast(`「${x.n}」を消しました。`,['元に戻す',()=>{L.splice(i,0,x);re()}])}},'消す'))}),
-    el('div',{class:'row',style:'flex-wrap:nowrap;margin-top:14px'},inp,el('button',{class:'main',onclick:add},'加える'))),
-    P.length?'':el('div',{},el('button',{onclick:()=>{const o=T;T=parse(W0);saveT();edit();toast('最初の選択肢に戻しました。',['取り消す',()=>{T=o;saveT();edit()}])}},'最初の選択肢に戻す')));
+      return el('div',{class:'ed'},nm,fv,el('div',{class:'k'},mv(-1,'↑','を上へ'),mv(1,'↓','を下へ')),el('button',{onclick:()=>edit([...P,x])},`中身 ${x.c.length}`),el('button',{class:'del',onclick:()=>{L.splice(i,1);re();toast(`「${x.n}」を消しました。`,['元に戻す',()=>{L.splice(i,0,x);re()}])}},'削除'))}),
+    el('div',{class:'row',style:'flex-wrap:nowrap;margin-top:14px'},inp,el('button',{class:'main',onclick:add},'追加'))),
+    P.length?'':el('div',{},el('button',{onclick:()=>{const o=T;T=parse(W0);saveT();edit();toast('最初の選択肢に戻しました。',['取り消し',()=>{T=o;saveT();edit()}])}},'初期化')));
   show('edit')};
 $('toedit').onclick=()=>edit();
 const marks=()=>{$('ticks').replaceChildren(...(S.t0==null?[]:S.es.filter(e=>at(e)>=0&&at(e)<=264e4).map(e=>el('u',{style:`left:${at(e)/264e2}%;width:${Math.max(0,(e.en||(S.done?e.ts:Date.now()))-e.ts)/264e2}%`}))))};
@@ -465,7 +509,7 @@ const tick=()=>{if($('run').hidden)return;const h=$('hd');let s='MS の時間を
   $('state').textContent=s;h.className=now?'now':'';$('dclk').textContent=$('clock').textContent;
   const on=recOK(),wt=begin||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'off';$('rect').textContent=S.done?'':on?'録音中 '+mmss(Date.now()-recAt):wt?'マイクを確認中':bytes&&!heard&&mr?.state==='recording'?'音が入っていません':'録音していません';$('recb').hidden=S.done||on||wt;
   for(const d of document.querySelectorAll('.dur')){const x=len(Date.now()-d.dataset.ts);if(d.textContent!==x)d.textContent=x}
-  if(S.done||document.activeElement?.id==='ownw')return;const q=Date.now()-idle;if(draft&&q>10000){done();cur()}else if(fix&&q>20000)rest()};
+  if(S.done||document.activeElement?.id==='ownw')return;const q=Date.now()-idle;if(draft&&q>10000){hold();if(fix)rest();else{done();cur()}}else if(fix&&q>20000)rest()};
 setInterval(tick,200);
 const buf=new Float32Array(512);
 setInterval(()=>{let v=0;if(an){an.getFloatTimeDomainData(buf);for(const x of buf)v=Math.max(v,Math.abs(x));
@@ -473,7 +517,7 @@ setInterval(()=>{let v=0;if(an){an.getFloatTimeDomainData(buf);for(const x of bu
   $('lv0').style.width=$('lv1').style.width=Math.min(100,Math.sqrt(v)*130)+'%'},120);
 $('msel').onchange=async()=>{const id=$('msel').value;mine=true;tried.clear();try{localStorage.setItem('sniff-mic',id)}catch{}$('micmsg').textContent='マイクを替えています';await swap(id)};
 const setT=t=>{S.t0=t;save();cur();log();marks();tick()};
-const ask=m=>{$('fine').hidden=S.t0==null;$('zero').hidden=m==='mid';$('mid').hidden=false;$('setclk').className=m==='mid'?'big main':'big';$('dlg').showModal();if(m==='mid')$('mm').focus()};
+const ask=m=>{$('fine').hidden=S.t0==null;$('top0').hidden=m==='mid';$('mid').hidden=false;$('setclk').className=m==='mid'?'big main':'big';$('dlg').showModal();if(m==='mid')$('mm').focus()};
 $('clock').onclick=$('sync').onclick=()=>ask();
 $('zero').onclick=()=>{const p=S.t0;setT(Date.now());$('dlg').close();toast('0分0秒に合わせました。',p==null?null:['元に戻す',()=>setT(p)])};
 $('setclk').onclick=()=>{const n=Date.now(),m=+$('mm').value||0,s=+$('ss').value||0;if(!$('mm').value&&!$('ss').value||s>59)return toast('分と秒を数字で入れてください。');setT(n-(m*60+s)*1000);$('mm').value=$('ss').value='';$('dlg').close()};
@@ -484,33 +528,33 @@ $('end').onclick=async()=>{const s=S;done();sel=null;fix=false;s.done=true;await
 
 /* 見直し */
 const file=async(name,blob)=>{const f=new File([blob],name,{type:blob.type});
-  if(navigator.maxTouchPoints>1&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast('もう一度「録音を保存」を押してください。')}return}
+  if(navigator.maxTouchPoints>1&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast('もう一度「保存」を押してください。')}return}
   const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove()};
 let pls={},cu=null,stopAt=0;
 const quiet=()=>{for(const k in pls)pls[k].a.pause()};
 const prep=async s=>{for(const k in pls){pls[k].a.pause();URL.revokeObjectURL(pls[k].a.src)}pls={};
   for(const c of s.recs){const b=await blobOf(c),a=el('audio',{controls:'',preload:'auto',playsinline:''});if(b)a.src=URL.createObjectURL(b);
-    a.ontimeupdate=()=>{if(cu&&stopAt&&a.currentTime>=stopAt)a.pause()};a.onpause=a.onended=()=>{document.querySelectorAll('.pl').forEach(b=>b.textContent='声を聞く');cu=null;stopAt=0};pls[c.id]={a,b}}};
+    a.ontimeupdate=()=>{if(cu&&stopAt&&a.currentTime>=stopAt)a.pause()};a.onpause=a.onended=()=>{document.querySelectorAll('.pl').forEach(b=>{b.textContent='再生';b.classList.remove('on')});cu=null;stopAt=0};pls[c.id]={a,b}}};
 const play=(e,b)=>{if(cu===e)return quiet();quiet();
   const c=[...S.recs].reverse().find(r=>r.start<=e.ts+1500),p=c&&pls[c.id];if(!p?.b)return toast('この時の録音はありません。');
   const a=p.a,t=Math.max(0,(e.ts-c.start)/1000-3);if(isFinite(a.duration)&&t>=a.duration-.1)return toast('この時の録音はありません。');
   const go=()=>{a.currentTime=t};a.readyState?go():a.addEventListener('loadedmetadata',go,{once:true});
-  a.play().then(()=>{cu=e;stopAt=Math.max(t+25,e.en?(e.en-c.start)/1000+5:0);document.querySelectorAll('.pl').forEach(x=>x.textContent='声を聞く');b.textContent='止める'}).catch(x=>toast(`再生できませんでした。上の再生ボタンを押してみてください。（${x.name}）`))};
+  a.play().then(()=>{cu=e;stopAt=Math.max(t+25,e.en?(e.en-c.start)/1000+5:0);document.querySelectorAll('.pl').forEach(x=>{x.textContent='再生';x.classList.remove('on')});b.textContent='停止';b.classList.add('on')}).catch(x=>toast(`再生できませんでした。上の再生ボタンを押してみてください。（${x.name}）`))};
 const day=s=>{const d=new Date(s.at);return`${d.getMonth()+1}/${d.getDate()}`};
 const clean=v=>String(v).replace(/[\t\r\n]+/g,' ').replace(/^[=+\-@]/,"'$&");
 const review=async s=>{S=s;await prep(s);const inkable=[];const P=$('rev');
   const tsv=()=>s.es.map(e=>[day(s),clean(`${s.sample}（測定${s.nth}本目）`),s.t0==null?'':(at(e)/6e4).toFixed(2),e.m?'':clean(e.w.map(w=>w.join(J)).join('、')),e.s||'','','','','','','',[e.m?clean('装置の'+name(e)):e.en&&s.t0!=null?`終わり ${(at(e,e.en)/6e4).toFixed(2)}分（${len(e.en-e.ts)}）`:'',e.ink?'手書きあり':''].filter(Boolean).join('、')].join('\t')).join('\n');
   P.replaceChildren(...[
-    el('div',{class:'row',style:'justify-content:space-between'},el('h1',{},`${s.sample||'試料名なし'}　測定${s.nth}本目`),el('button',{onclick:()=>{quiet();show('home')}},'最初の画面へ')),
-    el('div',{class:'row'},el('button',{class:'main',onclick:async()=>{try{await navigator.clipboard.writeText(tsv());toast(`${s.es.length}件コピーしました。「匂い嗅ぎ記録」の A 列に貼ってください。`)}catch{toast('コピーできませんでした。もう一度押してください。')}}},'スプシ用にコピー'),
-      ...s.recs.map((r,i)=>el('button',{onclick:()=>{const b=pls[r.id]?.b;b?file(`匂い嗅ぎ_${day(s).replace('/','-')}_${(s.sample||'試料').replace(/[\\/:*?"<>|]/g,'')}_測定${s.nth}本目${s.recs.length>1?'_'+(i+1):''}.${r.mime.includes('mp4')?'m4a':'webm'}`,b):toast('この端末に録音が残っていません。')}},'録音を保存'+(s.recs.length>1?' '+(i+1):''))),
-      el('button',{onclick:()=>{quiet();sel=null;fix=false;s.done=false;run();save();startRec()}},'続きを記録する'),
-      el('button',{onclick:()=>{quiet();sel=null;fix=false;run()}},'記録を直す')),
+    el('div',{class:'row',style:'justify-content:space-between'},el('h1',{},`${s.sample||'試料名なし'}　測定${s.nth}本目`),el('button',{onclick:()=>{quiet();show('home')}},'ホーム')),
+    el('div',{class:'row'},el('button',{class:'main',onclick:async()=>{try{await navigator.clipboard.writeText(tsv());toast(`${s.es.length}件コピーしました。「匂い嗅ぎ記録」の A 列に貼ってください。`)}catch{toast('コピーできませんでした。もう一度押してください。')}}},'コピー'),
+      ...s.recs.map((r,i)=>el('button',{onclick:()=>{const b=pls[r.id]?.b;b?file(`匂い嗅ぎ_${day(s).replace('/','-')}_${(s.sample||'試料').replace(/[\\/:*?"<>|]/g,'')}_測定${s.nth}本目${s.recs.length>1?'_'+(i+1):''}.${r.mime.includes('mp4')?'m4a':'webm'}`,b):toast('この端末に録音が残っていません。')}},'保存'+(s.recs.length>1?' '+(i+1):''))),
+      el('button',{onclick:()=>{quiet();sel=null;fix=false;s.done=false;run();save();startRec()}},'再開'),
+      el('button',{onclick:()=>{quiet();sel=null;fix=false;run()}},'修正')),
     s.recs.length?el('div',{class:'f'},...s.recs.map((r,i)=>el('div',{class:'row',style:'flex-wrap:nowrap'},el('b',{style:'white-space:nowrap'},'録音'+(s.recs.length>1?' '+(i+1):'')),pls[r.id].b?pls[r.id].a:el('span',{class:'sub'},'この端末に残っていません。')))):el('div',{class:'sub'},'録音はありません。'),
-    s.recs.length?el('div',{class:'sub'},'録音はこの端末の中だけにあります。嗅ぎ終わったら「録音を保存」を押して、「ファイルに保存」で残してください。'):null,
+    s.recs.length?el('div',{class:'sub'},'録音はこの端末の中だけにあります。嗅ぎ終わったら「保存」を押して、「ファイルに保存」で残してください。'):null,
     s.t0==null&&s.es.length?el('div',{class:'sub'},'MS の時間を合わせていないので、時計の時刻で出しています。'):null,
     el('div',{},...(s.es.length?s.es.map(e=>{let c=null;if(e.ink){c=el('canvas',{'aria-label':'手書き'});inkable.push([c,e.ink])}
-      return el('div',{class:'r'},el('span',{class:'t'},span(e)),el('div',{},el('b',{},name(e)),el('div',{class:'sub'},...(e.m?['']:[e.s?`強さ ${e.s} ${S1[e.s]}`:'強さの記録なし',e.en?`　${len(e.en-e.ts)}`:'　終わりの記録なし'])),c),s.recs.length?(()=>{const b=el('button',{class:'pl'},'声を聞く');b.onclick=()=>play(e,b);return b})():null)}):[el('div',{class:'sub'},'記録がありません。')]))].filter(Boolean));
+      return el('div',{class:'r'},el('span',{class:'t'},span(e)),el('div',{},el('b',{},name(e)),el('div',{class:'sub'},...(e.m?['']:[e.s?`強さ ${e.s} ${S1[e.s]}`:'強さの記録なし',e.en?`　${len(e.en-e.ts)}`:'　終わりの記録なし'])),c),s.recs.length?(()=>{const b=el('button',{class:'pl'},'再生');b.onclick=()=>play(e,b);return b})():null)}):[el('div',{class:'sub'},'記録がありません。')]))].filter(Boolean));
   show('rev');inkable.forEach(([c,i])=>draw(c,i,IW,Math.max(90,...i.split(/[; ]/).map(q=>+q.split(',')[1]||0))+14))};
 
 /* 始める */
@@ -520,7 +564,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
   $('sample').value=o.s||'';setN(o.nth&&o.day===new Date().toDateString()?o.nth:1);
   idb=await openDB();try{sets=await tx('sets','readonly',s=>s.getAll())||[]}catch{}
   home();const l=o.live&&sets.find(s=>s.id===o.live);
-  if(l&&!l.done){S=l;sel=live().at(-1)||null;run();toast('途中の記録に戻りました。続きを録音するには「録音する」を押してください。',['録音する',startRec])}
+  if(l&&!l.done){S=l;sel=live().at(-1)||null;run();toast('途中の記録に戻りました。続きを録音するには「録音」を押してください。',['録音',startRec])}
 })();
 }
 </script>
