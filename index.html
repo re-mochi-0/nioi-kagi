@@ -25,7 +25,7 @@ button:active{background:var(--mid)}
 button.main,button[aria-pressed=true]{background:var(--ink);color:var(--on);font-weight:700}
 button:disabled{opacity:.35}
 :focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
-input{border:0;border-radius:10px;background:var(--soft);min-height:44px;padding:0 14px;font-size:16px;width:100%;-webkit-user-select:text;user-select:text}
+input,select{border:0;border-radius:10px;background:var(--soft);min-height:44px;padding:0 14px;font-size:16px;width:100%;-webkit-user-select:text;user-select:text}
 h1{font-size:28px;line-height:1.3;margin:0}h2{font-size:18px;line-height:1.4;margin:0}
 .sub{color:var(--sub);font-size:14px}
 [hidden]{display:none!important}
@@ -125,12 +125,12 @@ dialog form,dialog>div{display:grid;gap:16px}
 
 <dialog id="dlg"><div>
   <h2>MS の時間を合わせる</h2>
-  <div id="mics" class="row" style="flex-wrap:nowrap"><span class="sub" id="micmsg"></span><div class="meter"><i id="lv0"></i></div></div>
   <button class="main big" id="zero">MS が今動き出した</button>
   <div class="f"><b>途中から合わせる</b><div class="sub">少し先の時間を入れておき、モニターがその時間になった瞬間に押します。</div>
     <div id="clk"><input id="mm" inputmode="numeric" maxlength="2" aria-label="分"><span>分</span><input id="ss" inputmode="numeric" maxlength="2" aria-label="秒"><span>秒</span></div>
     <button id="setclk" class="big">今、この時間</button></div>
   <div class="f" id="fine"><b>ずれを直す</b><div class="row"><button data-d="-1">1秒戻す</button><button data-d="1">1秒進める</button><span id="dclk" style="font-weight:700;font-size:20px"></span></div></div>
+  <div class="f"><b>マイク</b><select id="msel" aria-label="マイク"></select><div class="meter" style="flex:none"><i id="lv0"></i></div><span class="sub" id="micmsg"></span></div>
   <button id="dx">閉じる</button>
 </div></dialog>
 <div id="toast" role="status" hidden></div>
@@ -331,22 +331,34 @@ const say=m=>{$('micmsg').textContent=m;if(!$('dlg').open)toast(m)};
 const mic=async()=>{
   const t=stream?.getAudioTracks()[0];if(t?.readyState==='live'&&!t.muted)return true;offMic();
   const A=window.AudioContext||window.webkitAudioContext;try{ac=ac&&ac.state!=='closed'?ac:new A();ac.resume?.()}catch{}  // 押した瞬間に作らないと iPad では動かない
-  try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('この端末では録音できない');stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('この端末では録音できない');const get=a=>navigator.mediaDevices.getUserMedia({audio:a});stream=await(dev?get({deviceId:{exact:dev}}).catch(e=>{if(e.name==='NotAllowedError')throw e;dev='';return get(true)}):get(true))}
   catch(e){say(why(e)+`（${e.name}）`);return false}
   try{an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);ac.resume?.()}catch{an=null}
-  return true};
+  listMics();return true};
+/* マイク選び。音がまったく来ない（AirPods がケースの中など）時は、次のマイクに自動で替える */
+let dev='',mine=false,heard=false,zero=0,tried=new Set();try{dev=localStorage.getItem('sniff-mic')||'';mine=!!dev}catch{}
+const devs=async()=>(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='communications');
+const nowId=()=>stream?.getAudioTracks()[0]?.getSettings?.().deviceId||'';
+const listMics=async()=>{try{const L=(await devs()).filter(d=>d.deviceId!=='default'),n=nowId(),lb=stream?.getAudioTracks()[0]?.label||'',s=$('msel');
+  s.replaceChildren(...L.map((d,i)=>el('option',{value:d.deviceId},d.label||'マイク '+(i+1))));const c=L.find(d=>d.deviceId===n)||L.find(d=>d.label&&lb.includes(d.label));if(c)s.value=c.deviceId;s.hidden=!L.length}catch{}};
+const swap=async id=>{dev=id;const old=mr;await stopRec();if(old?.drop)await old.drop();offMic();await startRec()};
+const silent=async()=>{if(begin)return;tried.add($('msel').value||nowId());
+  const n=mine?null:(await devs()).filter(d=>d.deviceId!=='default'&&!tried.has(d.deviceId)&&!/virtual|background music|teams|zoom|blackhole|stereo mix/i.test(d.label)).sort((a,b)=>/内蔵|built-?in|macbook|ipad|array/i.test(b.label)-/内蔵|built-?in|macbook|ipad|array/i.test(a.label))[0];
+  if(n){await swap(n.deviceId);toast(`音が来ていなかったので、マイクを「${n.label||'別のマイク'}」に替えました。`)}
+  else say('音がまったく入っていません。「時間を合わせる」の画面で、別のマイクを選んでください。')};
+
 /* bytes＝実際に届いた録音の量。届いて初めて「録音中」と出す */
 let bytes=0,recAt=0,last=0,begin=false;
-const recOK=()=>mr?.state==='recording'&&bytes>0&&Date.now()-last<9000&&!stream?.getAudioTracks()[0]?.muted;
+const recOK=()=>mr?.state==='recording'&&bytes>0&&Date.now()-last<9000&&heard&&!stream?.getAudioTracks()[0]?.muted;
 const startRec=async()=>{
   if(begin||recOK()||!S)return;begin=true;
   try{if(mr?.state==='recording')await stopRec();if(!await mic())return;
     const m=mime(),set=S;let me;try{me=mr=new MediaRecorder(stream,m?{mimeType:m,audioBitsPerSecond:64000}:{})}catch{me=mr=new MediaRecorder(stream)}
-    const rec={id:'r'+Date.now(),start:Date.now(),mime:me.mimeType||m||'audio/mp4'};let n=0;chunks[rec.id]=[];bytes=0;recAt=last=Date.now();
+    const rec={id:'r'+Date.now(),start:Date.now(),mime:me.mimeType||m||'audio/mp4'};let n=0;chunks[rec.id]=[];bytes=0;heard=!an;zero=0;recAt=last=Date.now();me.drop=async()=>{if(heard)return;set.recs=set.recs.filter(x=>x!==rec);delete chunks[rec.id];save();await tx('chunks','readwrite',o=>o.delete(IDBKeyRange.bound([rec.id,0],[rec.id,1e9]))).catch(()=>{})};
     me.onstart=()=>{rec.start=recAt=Date.now();save()};
     me.onerror=e=>say(`録音が止まりました。右上の「録音する」を押してください。（${e.error?.name||'error'}）`);
     me.ondataavailable=e=>{if(!e.data.size)return;if(!n){set.recs.push(rec);if(e.data.type)rec.mime=e.data.type;if(S===set)save();else tx('sets','readwrite',o=>o.put(JSON.parse(JSON.stringify(set))))}
-      bytes+=e.data.size;last=Date.now();chunks[rec.id].push(e.data);const k=n++;if(k===0)$('micmsg').textContent='録音中。話すとバーが動きます';e.data.arrayBuffer().then(b=>tx('chunks','readwrite',o=>o.put({rec:rec.id,n:k,b}))).catch(()=>toast('録音を iPad に保存できません。終わったらすぐ「録音を保存」を押してください。'))};
+      bytes+=e.data.size;last=Date.now();chunks[rec.id].push(e.data);const k=n++;e.data.arrayBuffer().then(b=>tx('chunks','readwrite',o=>o.put({rec:rec.id,n:k,b}))).catch(()=>toast('録音を iPad に保存できません。終わったらすぐ「録音を保存」を押してください。'))};
     me.start(1000);
     setTimeout(()=>{if(mr===me&&me.state==='recording'&&!bytes)say('マイクから音が届いていません。ほかのアプリの録音や通話を終えて、右上の「録音する」を押してください。')},6000)
   }catch(e){say(`録音を始められませんでした。（${e.name}）`)}finally{begin=false}};
@@ -366,7 +378,7 @@ const keep=()=>{try{localStorage.setItem('sniff',JSON.stringify({s:$('sample').v
 const show=v=>{for(const i of['home','run','rev','edit'])$(i).hidden=i!==v;scrollTo(0,0);if(v==='home')home()};navigator.storage?.persist?.();
 const home=()=>{const L=[...sets].sort((a,b)=>b.id<a.id?-1:1);$('sets').replaceChildren(...(L.length?L.map(s=>el('div',{class:'set'},el('div',{},el('b',{},`${s.sample||'試料名なし'}　${s.nth}本目`),el('div',{class:'sub'},`${new Date(s.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}　匂い ${s.es.length}件　${s.recs.length?'録音あり':'録音なし'}`)),el('div',{class:'row'},el('button',{onclick:()=>review(s)},'見直す')))):[el('div',{class:'sub'},'まだありません。')]))};
 $('sample').oninput=keep;
-$('go').onclick=async()=>{S={id:'s'+Date.now(),at:Date.now(),sample:$('sample').value.trim(),nth,t0:null,es:[],recs:[]};sets.push(S);sel=null;fix=false;run();save();$('fine').hidden=true;$('mics').hidden=false;$('micmsg').textContent='マイクを準備しています';$('dlg').showModal();await startRec()};
+$('go').onclick=async()=>{S={id:'s'+Date.now(),at:Date.now(),sample:$('sample').value.trim(),nth,t0:null,es:[],recs:[]};sets.push(S);sel=null;fix=false;run();save();$('fine').hidden=true;$('micmsg').textContent='マイクを準備しています';$('dlg').showModal();await startRec()};
 
 /* 嗅ぐ */
 const run=()=>{show('run');keep();awake();$('what').textContent=`${S.sample||'試料名なし'}　${S.nth}本目`;done();cur();log();marks();tick()};
@@ -439,13 +451,17 @@ const tick=()=>{if($('run').hidden)return;const h=$('hd');let s='MS の時間を
   if(S.t0==null){$('clock').textContent='--:--';$('pos').hidden=true}else{const t=Date.now()-S.t0,m=t/6e4;$('clock').textContent=mmss(t);$('pos').hidden=false;$('pos').style.left=Math.min(100,Math.max(0,m/44*100))+'%';
     if(m<4)s='嗅ぎ始めるまで '+mmss(24e4-t+999);else if(m<35){s='嗅ぐ　残り '+mmss(21e5-t+999);now=true}else if(m<44)s='嗅ぎ終わり。休む';else s='MS の測定が終わる時間'}
   $('state').textContent=s;h.className=now?'now':'';$('dclk').textContent=$('clock').textContent;
-  const on=recOK(),wt=begin||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'';$('rect').textContent=S.done?'':on?'録音中 '+mmss(Date.now()-recAt):wt?'準備中':'録音していません';$('recb').hidden=S.done||on||wt;
+  const on=recOK(),wt=begin||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'';$('rect').textContent=S.done?'':on?'録音中 '+mmss(Date.now()-recAt):wt?'マイクを確認中':bytes&&!heard&&mr?.state==='recording'?'音が入っていません':'録音していません';$('recb').hidden=S.done||on||wt;
   for(const d of document.querySelectorAll('.dur')){const x=len(Date.now()-d.dataset.ts);if(d.textContent!==x)d.textContent=x}
   if(S.done||document.activeElement?.id==='ownw')return;const q=Date.now()-idle;if(draft&&q>10000){done();cur()}else if(fix&&q>20000)rest()};
 setInterval(tick,200);
-setInterval(()=>{let v=0;if(an){const b=new Uint8Array(an.fftSize);an.getByteTimeDomainData(b);for(const x of b)v=Math.max(v,Math.abs(x-128))}const w=Math.min(100,v*1.6)+'%';$('lv0').style.width=$('lv1').style.width=w},120);
+const buf=new Float32Array(512);
+setInterval(()=>{let v=0;if(an){an.getFloatTimeDomainData(buf);for(const x of buf)v=Math.max(v,Math.abs(x));
+    if(mr?.state==='recording'&&ac.state==='running'){if(v>1e-6){zero=0;if(!heard){heard=true;recAt=recAt||Date.now();$('micmsg').textContent='声が入ると、上のバーが動きます。'}}else if(++zero===25){heard=false;silent()}}}
+  $('lv0').style.width=$('lv1').style.width=Math.min(100,Math.sqrt(v)*130)+'%'},120);
+$('msel').onchange=async()=>{const id=$('msel').value;mine=true;tried.clear();try{localStorage.setItem('sniff-mic',id)}catch{}$('micmsg').textContent='マイクを替えています';await swap(id)};
 const setT=t=>{S.t0=t;save();cur();log();marks();tick()};
-$('clock').onclick=$('sync').onclick=()=>{$('fine').hidden=S.t0==null;$('mics').hidden=true;$('dlg').showModal()};
+$('clock').onclick=$('sync').onclick=()=>{$('fine').hidden=S.t0==null;$('dlg').showModal()};
 $('zero').onclick=()=>{const p=S.t0;setT(Date.now());$('dlg').close();toast('0分0秒に合わせました。',p==null?null:['元に戻す',()=>setT(p)])};
 $('setclk').onclick=()=>{const n=Date.now(),m=+$('mm').value||0,s=+$('ss').value||0;if(!$('mm').value&&!$('ss').value||s>59)return toast('分と秒を数字で入れてください。');setT(n-(m*60+s)*1000);$('mm').value=$('ss').value='';$('dlg').close()};
 for(const b of document.querySelectorAll('[data-d]'))b.onclick=()=>setT(S.t0-b.dataset.d*1000);
