@@ -572,7 +572,7 @@ const YM=new Map('甘い あまい/お菓子 おかし/砂糖 さとう/果物 �
 const seek=v=>{const q=kana(v),o=[];if(!q)return o;const go=(n,ns)=>n.c.forEach(x=>{const m=[...ns,x],a=[x.n,...(YM.get(x.n)||[])].map(kana),s=a.includes(q)?0:a.some(k=>k.startsWith(q))?1:a.some(k=>k.includes(q))?2:kana(x.d||'').includes(q)?3:9;if(s<9)o.push({s,x,ns:m,p:m.map(y=>y.n)});go(x,m)});go(T,[]);const f=q.length<2&&o.some(h=>h.s<2)?o.filter(h=>h.s<2):o;return f.sort((a,b)=>a.s-b.s||a.p.length-b.p.length).slice(0,24)};
 const hits=(L,v,go,add)=>L.length?L.map(h=>el('button',{class:'w hit',style:cv1(h.p[0]),onclick:()=>go(h)},el('b',{},h.x.n,h.x.c.length?el('i',{},'›'):null),el('span',{},h.p.length>1?h.p.slice(0,-1).join(' › '):h.x.d||'　'))):[el('div',{class:'sub none'},`「${v}」に合う言葉はありません。${add}`)];
 /* 打ち始めた時刻（qt）を、匂った時刻にする */
-let qt=0;const wantq=()=>{const n=S.es.length,e=draft?sel:want();if(e&&S.es.length>n&&qt)e.ts=qt;qt=0;return e},qv=()=>path[0]===M?'':$('ownw').value.trim();
+let qt=0;const wantq=()=>{const n=S.es.length,t=qt,e=draft?sel:want();if(e&&S.es.length>n&&t)e.ts=t;qt=0;return e},qv=()=>path[0]===M?'':$('ownw').value.trim();
 const found=h=>{const e=wantq();if(!e)return;if(draft)e.w.splice(e.w.indexOf(draft),1);draft=null;path=[];e.w.push([...h.p]);const d=e.w.at(-1);$('ownw').value='';$('ownw').blur();
   if(h.x.c.length){draft=d;path=[...h.ns];return chg()}done();chg();fin(e)};
 const favs=()=>{const o=[],go=(n,p)=>n.c.forEach(x=>{const q=[...p,x.n];if(x.f&&!o.some(z=>z.at(-1)===x.n))o.push(q);go(x,q)});go(T,[]);return o};
