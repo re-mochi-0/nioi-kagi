@@ -43,9 +43,10 @@ header{padding:10px 18px 12px;display:grid;gap:8px}
 .top{display:flex;align-items:center;gap:18px}
 #clock{font-size:60px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;background:none;padding:0;min-height:60px}
 #state{font-size:22px;font-weight:700;line-height:1.3}
-#recs{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:700}
+#info{flex:1 1 0}#state,#what{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#clock,#sync,#end,#recb{flex:none}
+#recs{flex:none;white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:700}
 #recs .dot{width:14px;height:14px;border-radius:50%;background:var(--mid)}#recs.on .dot{background:var(--rec)}
-audio{width:100%;height:48px}#recs .meter{width:70px;flex:none}
+audio{width:100%;height:48px}#recs .meter{width:70px;flex:none}#recs:not(.on) .meter{display:none}#recb::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rec);margin-right:8px}
 header.now{background:var(--ink);color:var(--on)}header.now .bar{background:#8885}header.now .bar .win{background:var(--on);opacity:.35}header.now .bar .pos,header.now .bar u{background:var(--on)}
 header.now button:not(#clock){background:#8885;color:inherit}
 .bar{position:relative;height:16px;background:var(--soft);border-radius:4px}
@@ -86,8 +87,12 @@ dialog{border:0;border-radius:18px;padding:24px;background:var(--bg);color:var(-
 dialog form,dialog>div{display:grid;gap:16px}
 #clk{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center}#clk input{font-size:28px;text-align:center;min-height:60px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:12px;padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:9;max-width:92vw}#toast button{background:#8886;color:inherit}
-@media(max-width:1000px){main{grid-template-columns:318px minmax(0,1fr)}#opts{grid-template-columns:repeat(auto-fill,minmax(142px,1fr))}.w b{font-size:19px}#clock{font-size:50px}#state{font-size:18px}.top{gap:12px}}
-@media(max-width:700px){#run{height:auto;overflow:visible}main{grid-template-columns:minmax(0,1fr)}#left{padding:6px 14px}#cur{max-height:none}#log{max-height:200px;flex:none}#right{padding:6px 14px 20px}#opts{overflow:visible;grid-template-columns:1fr 1fr}.ed{grid-template-columns:1fr auto auto}.ed input{grid-column:1/-1}.top{flex-wrap:wrap}header{position:sticky;top:0;background:var(--bg);z-index:3}}
+#run:not([hidden])~#toast{left:18px;bottom:72px;transform:none;max-width:346px}
+#crumb.top0{min-height:30px}
+@media(max-height:780px){#pad{height:106px}#opts{grid-auto-rows:minmax(70px,auto)}.w{padding:5px 14px}}
+@media(max-width:1000px){main{grid-template-columns:300px minmax(0,1fr)}#opts{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));grid-auto-rows:minmax(70px,auto)}.w{padding:5px 12px}.w b{font-size:18px}#fav button{padding:0 10px;font-size:15px}#clock{font-size:46px}#state{font-size:18px}.top{gap:12px}.top button:not(#clock){padding:0 12px}#recs.off:has(#recb:not([hidden])) .dot,#recs.off:has(#recb:not([hidden])) #rect{display:none}#recs .meter{width:44px}#run:not([hidden])~#toast{max-width:274px}}
+@media(max-width:800px){main{grid-template-columns:236px minmax(0,1fr)}#opts{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.w b{font-size:16.5px}.w b i{margin-left:3px}#left{padding-left:12px}.now1{padding:10px}.now1 .t{font-size:19px}.now1 button{padding:0 10px}.st small{display:none}.e{grid-template-columns:92px minmax(0,1fr) 16px}#miss{padding:0 6px;font-size:14px}#recs .meter{display:none}}
+@media(max-width:640px){#run{height:auto;overflow:visible}main{grid-template-columns:minmax(0,1fr)}#left{padding:6px 14px;order:2}#cur{max-height:none}#log{max-height:200px;min-height:0;flex:none}#right{padding:6px 14px 10px}#opts{overflow:visible;grid-template-columns:1fr 1fr}.st small{display:inline}.ed{grid-template-columns:1fr auto auto}.ed input{grid-column:1/-1}.top{flex-wrap:wrap}#info{flex:1 1 180px}header{position:sticky;top:0;background:var(--bg);z-index:3}#fav{flex-wrap:nowrap;overflow-x:auto}#fav>*{flex:none}#run:not([hidden])~#toast{left:14px;right:14px;bottom:14px;max-width:none}}
 </style>
 </head>
 <body>
@@ -105,9 +110,9 @@ dialog form,dialog>div{display:grid;gap:16px}
   <header id="hd">
     <div class="top">
       <button id="clock" aria-label="MS の時間を合わせる">--:--</button>
-      <div><div id="state"></div><div class="sub" id="what" style="color:inherit"></div></div>
+      <div id="info"><div id="state"></div><div class="sub" id="what" style="color:inherit"></div></div>
       <div id="recs"><span class="dot"></span><span id="rect"></span><div class="meter"><i id="lv1"></i></div><button id="recb" hidden>録音する</button></div>
-      <button id="sync">時間を合わせる</button><button id="end">終わる</button>
+      <button id="sync">時間合わせ</button><button id="end">終わる</button>
     </div>
     <div class="bar" id="bar" aria-hidden="true"><span class="win"></span><span id="ticks"></span><span class="pos" id="pos"></span></div>
   </header>
@@ -346,7 +351,7 @@ const swap=async id=>{dev=id;const old=mr;await stopRec();if(old?.drop)await old
 const silent=async()=>{if(begin)return;tried.add($('msel').value||nowId());
   const n=mine?null:(await devs()).filter(d=>d.deviceId!=='default'&&!tried.has(d.deviceId)&&!/virtual|background music|teams|zoom|blackhole|stereo mix/i.test(d.label)).sort((a,b)=>/内蔵|built-?in|macbook|ipad|array/i.test(b.label)-/内蔵|built-?in|macbook|ipad|array/i.test(a.label))[0];
   if(n){await swap(n.deviceId);toast(`音が来ていなかったので、マイクを「${n.label||'別のマイク'}」に替えました。`)}
-  else say('音がまったく入っていません。「時間を合わせる」の画面で、別のマイクを選んでください。')};
+  else say('音がまったく入っていません。「時間合わせ」の画面で、別のマイクを選んでください。')};
 
 /* bytes＝実際に届いた録音の量。届いて初めて「録音中」と出す */
 let bytes=0,recAt=0,last=0,begin=false;
@@ -434,6 +439,7 @@ addEventListener('resize',()=>ink());
 const panel=()=>{const n=path.at(-1)||T;
   $('fav').replaceChildren(...(f=>f.length?[el('b',{},'よく使う'),...f.map(p=>el('button',{onclick:()=>quick(p)},p.at(-1)))]:[])(favs()));
   $('crumb').replaceChildren(...(path.length?[el('button',{onclick:back},'戻る'),el('span',{},path.map(x=>x.n).join(' › ')),el('button',{class:'main',onclick:()=>{const m=sel?.m;done();chg();if(m&&!S.done)rest()}},'ここまでで決める')]:[el('span',{},fix&&sel?`${tm(sel)} の匂いに足す`:'どんな匂い')]));
+  $('crumb').className=path.length?'':'top0';
   $('opts').replaceChildren(...n.c.map(x=>el('button',{class:'w',onclick:()=>tap(x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d))),...(!path.length&&!S.done&&!(sel&&!sel.w.length)&&!fix?[el('button',{class:'w',onclick:()=>start()},el('b',{},'わからない'),el('span',{},'時間だけ先に残す'))]:[]));
   $('opts').scrollTop=0;$('ownw').placeholder='文字で入れる';hint()};
 $('ownb').onclick=free;$('ownw').onfocus=$('ownw').oninput=()=>touch();$('ownw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)free()};
@@ -457,7 +463,7 @@ const tick=()=>{if($('run').hidden)return;const h=$('hd');let s='MS の時間を
   if(S.t0==null){$('clock').textContent='--:--';$('pos').hidden=true}else{const t=Date.now()-S.t0,m=t/6e4;$('clock').textContent=mmss(t);$('pos').hidden=false;$('pos').style.left=Math.min(100,Math.max(0,m/44*100))+'%';
     if(m<4)s='嗅ぎ始めるまで '+mmss(24e4-t+999);else if(m<35){s='嗅ぐ　残り '+mmss(21e5-t+999);now=true}else if(m<44)s='嗅ぎ終わり。休む';else s='MS の測定が終わる時間'}
   $('state').textContent=s;h.className=now?'now':'';$('dclk').textContent=$('clock').textContent;
-  const on=recOK(),wt=begin||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'';$('rect').textContent=S.done?'':on?'録音中 '+mmss(Date.now()-recAt):wt?'マイクを確認中':bytes&&!heard&&mr?.state==='recording'?'音が入っていません':'録音していません';$('recb').hidden=S.done||on||wt;
+  const on=recOK(),wt=begin||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'off';$('rect').textContent=S.done?'':on?'録音中 '+mmss(Date.now()-recAt):wt?'マイクを確認中':bytes&&!heard&&mr?.state==='recording'?'音が入っていません':'録音していません';$('recb').hidden=S.done||on||wt;
   for(const d of document.querySelectorAll('.dur')){const x=len(Date.now()-d.dataset.ts);if(d.textContent!==x)d.textContent=x}
   if(S.done||document.activeElement?.id==='ownw')return;const q=Date.now()-idle;if(draft&&q>10000){done();cur()}else if(fix&&q>20000)rest()};
 setInterval(tick,200);
