@@ -58,6 +58,7 @@ header.now{--rec:#ff6b70}header.now button:not(#clock){box-shadow:inset 0 0 0 1.
 .bar{position:relative;height:16px;background:var(--soft);border-radius:4px}
 .bar .win{position:absolute;inset:0 20.45% 0 9.09%;background:var(--mid)}
 .bar .pos{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+input[type=search]{-webkit-appearance:none;appearance:none}.none{grid-column:1/-1;padding:10px 4px}.kb .w.hit span{display:block!important}.kb #opts:has(.hit){grid-auto-rows:minmax(58px,auto)}
 .wh{display:flex;gap:10px;align-items:center;min-width:0}#cmp0{width:100%}#cmp1{font:inherit;font-size:16px;line-height:1;width:auto;min-height:0;height:28px;padding:0 6px;margin:2px 0 0;border:0;border-radius:8px;background:transparent;color:inherit;box-shadow:inset 0 0 0 1px #8889;max-width:240px;text-overflow:ellipsis}#cmp1 option{color:#111;background:#fff}
 #lane{position:relative;display:block;width:100%;height:20px;min-height:0;padding:0;margin-top:-6px;box-shadow:none!important;background:none;border-radius:0}#lane[hidden]{display:none}
 #lane i{position:absolute;top:2px;height:10px;min-width:5px;margin-left:-1px;border-radius:2px;background:currentColor;opacity:.62}.kb #lane,.kb #cmp1{display:none}
@@ -220,12 +221,12 @@ body:has(#tabs:not([hidden])){padding-bottom:calc(84px + env(safe-area-inset-bot
       <div id="log"></div>
       <div id="foot"><button id="miss">押し間違い</button><button id="memo">メモ</button></div>
     </div>
-    <div id="right"><div id="fav"></div><div id="crumb"></div><div id="opts"></div><div id="own"><div id="padw"><canvas id="pad" aria-label="自由記述の手書き"></canvas><span id="hint"></span><button id="padx" class="del">消去</button></div><input id="ownw" autocomplete="off" aria-label="自由記述"><button id="ownb">追加</button></div></div>
+    <div id="right"><div id="fav"></div><div id="crumb"></div><div id="opts"></div><div id="own"><div id="padw"><canvas id="pad" aria-label="自由記述の手書き"></canvas><span id="hint"></span><button id="padx" class="del">消去</button></div><input id="ownw" type="search" enterkeyhint="done" autocomplete="off" aria-label="自由記述"><button id="ownb">追加</button></div></div>
   </main>
 </div>
 
 <div id="rev" class="page" hidden></div>
-<div id="edit" hidden><h1>匂いの言葉</h1><main><div id="eleft"></div><div id="eright"><div id="efav"></div><div id="ecrumb"></div><div id="eopts"></div></div></main></div>
+<div id="edit" hidden><h1>匂いの言葉</h1><main><div id="eleft"></div><div id="eright"><input id="eq" type="search" enterkeyhint="search" autocomplete="off" aria-label="言葉を探す" placeholder="言葉を探す"><div id="efav"></div><div id="ecrumb"></div><div id="eopts"></div></div></main></div>
 
 <dialog id="dlg"><div>
   <h2>MS の時間を合わせる</h2>
@@ -536,7 +537,7 @@ $('go').onclick=()=>begins(false);$('go2').onclick=()=>begins(true);
 const run=()=>{show('run');keep();awake();$('what').textContent=title(S);$('cmp1').hidden=!cmpS($('cmp1'),S,S.cmp);lane();done();cur();log();marks();tick();$('memo').className=has(S)?'has':''};
 const touch=()=>{idle=Date.now()};
 let path=[],draft=null;
-const done=()=>{if(sel){const u=new Set();sel.w=sel.w.filter(p=>!u.has(p.join(J))&&u.add(p.join(J)))}path=[];draft=null;panel()};
+const done=()=>{if(sel){const u=new Set();sel.w=sel.w.filter(p=>!u.has(p.join(J))&&u.add(p.join(J)))}path=[];draft=null;$('ownw').value='';qt=0;panel()};
 /* 1つの匂い＝1件。ts は感じた時刻で、分類・よく使う・手書きのどれも、触れた瞬間になる。続いた長さは装置のボタンで残すので、ここでは持たない（前の版の記録には en がある）。now＝今の匂い、sel＝札に出している匂い */
 let fix=false,now=null;
 const OK=[1,2,3].map(n=>({n:'正解'+n,d:S1[n],f:'',c:[]})),M={n:'装置の押し間違い',c:[{n:'余分',d:'匂っていないのに押した',c:[]},{n:'強さ違い',d:'',c:OK},{n:'押し忘れ',d:'匂ったのに押していない',c:[]},{n:'押し遅れ',d:'匂ってから遅れて押した',c:[]},{n:'離し遅れ',d:'消えてから遅れて離した',c:[]}]};
@@ -563,9 +564,17 @@ const chg=()=>{touch();all();save()};
 const tap=n=>{const e=draft?sel:want();if(!e)return;if(draft)draft.push(n.n);else e.w.push(draft=[n.n]);path.push(n);if(!n.c.length)done();chg();if(!n.c.length)fin(e)};
 const back=()=>{if(!draft){done();return chg()}path.pop();draft.pop();if(!draft.length){sel.w.splice(sel.w.indexOf(draft),1);draft=null}chg()};
 const quick=p=>{const e=path.length&&!S.done?start():want();if(!e)return;e.w.push([...p]);done();chg();fin(e)};
-const free=()=>{const v=$('ownw').value.trim();if(!v)return;const par=path.at(-1)||T,e=draft?sel:want();if(!e)return;$('ownw').value='';$('ownw').blur();if(draft)draft.push(v);else e.w.push([v]);done();chg();
+const free=()=>{const v=$('ownw').value.trim();if(!v)return;const ex=!draft&&!path.length&&seek(v).find(h=>h.x.n===v&&!h.x.c.length);if(ex)return found(ex);const par=path.at(-1)||T,e=wantq();if(!e)return;$('ownw').value='';$('ownw').blur();if(draft)draft.push(v);else e.w.push([v]);done();chg();
   const par0=e.m;fin(e);if(par0)return;
   if(!par.c.some(x=>x.n===v))toast(`「${v}」を${par===T?'最初の画面':'「'+par.n+'」'}の選択肢に加えますか`,['追加',()=>{par.c.push({n:v,d:'',f:'',c:[]});saveT();panel()}])};
+/* 言葉の検索。ひらがな・カタカナは区別せず、漢字は読みでも、説明の言葉でも引ける。名前が頭から合うものを先に出す */
+const YM=new Map('甘い あまい/お菓子 おかし/砂糖 さとう/果物 くだもの フルーツ/熟した果物 じゅくしたくだもの/桃 もも/梨 なし/飲み物 のみもの/紅茶 こうちゃ/麦芽飲料 ばくがいんりょう/栄養ドリンク えいようどりんく/酸っぱい すっぱい/酢 す おす/柑橘 かんきつ/みかんの皮 みかんのかわ/酒 さけ/日本酒 にほんしゅ/発酵食品 はっこうしょくひん/香ばしい こうばしい/コーヒー豆 こーひーまめ/焦げ こげ/焼きたてのパン やきたてのぱん/お茶 おちゃ/ほうじ茶 ほうじちゃ/緑茶 りょくちゃ/ウーロン茶 うーろんちゃ/焼いた肉 やいたにく/焼き魚 やきざかな/だし・魚 だしさかな/かつお節 かつおぶし/煮干し にぼし/海藻 かいそう/昆布 こんぶ/昆布の佃煮 こんぶのつくだに/海苔 のり/魚 さかな/干物 ひもの/血合い ちあい/生魚 なまざかな/青くさい あおくさい/草・葉 くさは/青草 あおくさ/葉っぱ はっぱ/干し草 ほしくさ/畳 たたみ/野菜 やさい/豆 まめ/ねぎ類 ねぎるい/玉ねぎ たまねぎ/生のきのこ なまのきのこ/花・爽やか はなさわやか/花 はな/木 き/松 まつ/石けん せっけん/香水 こうすい/油・乳 あぶらちち/牛乳 ぎゅうにゅう/生クリーム なまくりーむ/揚げ油 あげあぶら/古い油 ふるいあぶら/肉の脂身 にくのあぶらみ/肉・香辛料 にくこうしんりょう/肉 にく/ゆでた肉 ゆでたにく/臭い くさい/硫黄 いおう/生臭い なまぐさい/腐敗・発酵 ふはいはっこう/生ごみ なまごみ/納豆 なっとう/体・動物 からだどうぶつ/汗 あせ/加齢臭 かれいしゅう/獣 けもの/家畜小屋 かちくごや/革 かわ/古い物・湿気 ふるいものしっけ/土 つち/段ボール だんぼーる/冷蔵庫 れいぞうこ/刺激臭 しげきしゅう/煙・薬品 けむりやくひん/煙 けむり/薬・消毒 くすりしょうどく/飲み薬 のみぐすり/消毒液 しょうどくえき/防虫剤 ぼうちゅうざい/溶剤・燃料 ようざいねんりょう/接着剤 せっちゃくざい/灯油 とうゆ/樹脂 じゅし/金属 きんぞく/苦い にがい'.split('/').map(x=>[x.split(' ')[0],x.split(' ').slice(1)])),kana=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・、]/g,'');
+const seek=v=>{const q=kana(v),o=[];if(!q)return o;const go=(n,ns)=>n.c.forEach(x=>{const m=[...ns,x],a=[x.n,...(YM.get(x.n)||[])].map(kana),s=a.includes(q)?0:a.some(k=>k.startsWith(q))?1:a.some(k=>k.includes(q))?2:kana(x.d||'').includes(q)?3:9;if(s<9)o.push({s,x,ns:m,p:m.map(y=>y.n)});go(x,m)});go(T,[]);const f=q.length<2&&o.some(h=>h.s<2)?o.filter(h=>h.s<2):o;return f.sort((a,b)=>a.s-b.s||a.p.length-b.p.length).slice(0,24)};
+const hits=(L,v,go,add)=>L.length?L.map(h=>el('button',{class:'w hit',style:cv1(h.p[0]),onclick:()=>go(h)},el('b',{},h.x.n,h.x.c.length?el('i',{},'›'):null),el('span',{},h.p.length>1?h.p.slice(0,-1).join(' › '):h.x.d||'　'))):[el('div',{class:'sub none'},`「${v}」に合う言葉はありません。${add}`)];
+/* 打ち始めた時刻（qt）を、匂った時刻にする */
+let qt=0;const wantq=()=>{const n=S.es.length,e=draft?sel:want();if(e&&S.es.length>n&&qt)e.ts=qt;qt=0;return e},qv=()=>path[0]===M?'':$('ownw').value.trim();
+const found=h=>{const e=wantq();if(!e)return;if(draft)e.w.splice(e.w.indexOf(draft),1);draft=null;path=[];e.w.push([...h.p]);const d=e.w.at(-1);$('ownw').value='';$('ownw').blur();
+  if(h.x.c.length){draft=d;path=[...h.ns];return chg()}done();chg();fin(e)};
 const favs=()=>{const o=[],go=(n,p)=>n.c.forEach(x=>{const q=[...p,x.n];if(x.f&&!o.some(z=>z.at(-1)===x.n))o.push(q);go(x,q)});go(T,[]);return o};
 const pick=e=>{hold();done();sel=e;fix=!!e&&(S.done||e!==now);touch();all()};
 const kill=e=>{if(sel===e)done();S.es.splice(S.es.indexOf(e),1);save();rest();toast('1件取り消しました。',['元に戻す',()=>{S.es.push(e);S.es.sort((a,b)=>a.ts-b.ts);pick(e);save()}])};
@@ -621,11 +630,13 @@ const panel=()=>{const n=path.at(-1)||T;
     quit?el('button',{class:'del',onclick:()=>{if(S.done){hold();all()}else rest()}},'中止'):null,
     wait?el('button',{class:'hold',onclick:()=>resume(wait)},`続き　${tm(wait)} ${word(wait)}`.trim()):null].filter(Boolean));
   $('crumb').className=path.length?'':'top0';
-  $('opts').replaceChildren(...n.c.map(x=>el('button',{class:'w',style:cv1((path[0]||x).n),onclick:()=>tap(x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d))),...(!path.length&&!S.done&&!(sel&&!sel.w.length)&&!fix?[el('button',{class:'w',onclick:()=>start()},el('b',{},'わからない'),el('span',{},'時間だけ先に残す'))]:[]));
-  $('opts').scrollTop=0;$('ownw').placeholder='文字で入れる';hint()};
-$('ownb').onclick=free;$('ownw').onfocus=$('ownw').oninput=()=>touch();$('ownw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)free()};
+  const q=qv();if(q)$('opts').replaceChildren(...hits(seek(q),q,found,'「追加」で、書いたまま記録できます。'));
+  else $('opts').replaceChildren(...n.c.map(x=>el('button',{class:'w',style:cv1((path[0]||x).n),onclick:()=>tap(x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d))),...(!path.length&&!S.done&&!(sel&&!sel.w.length)&&!fix?[el('button',{class:'w',onclick:()=>start()},el('b',{},'わからない'),el('span',{},'時間だけ先に残す'))]:[]));
+  $('opts').scrollTop=0;$('ownw').placeholder='文字で探す・入れる';hint()};
+$('ownb').onclick=free;$('ownw').onfocus=()=>touch();$('ownw').oninput=()=>{touch();if(!$('ownw').value.trim())qt=0;else qt=qt||Date.now();panel()};$('ownw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)free()};
 /* 選択肢を編集する */
 /* 測定中と同じ動き：分類を押すと中が開く。左の札は、開いた分類か、選んだ言葉（X）を直す所。P＝開いている道 */
+let redraw=null;$('eq').oninput=()=>redraw?.();$('eq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('eq').blur()};
 const edit=(P=[],X=null)=>{const n=P.at(-1)||T,L=n.c,t=X||P.at(-1),up=X?P:P.slice(0,-1),sib=(up.at(-1)||T).c,go=(p,x)=>edit(p,x),ent=f=>e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)f(e.target)},
     same=()=>toast('同じ言葉がもうあります。');
   /* 右側だけを描き直す。左の入力欄はそのまま残るので、書いた直後でも次の1回が効く */
@@ -633,6 +644,7 @@ const edit=(P=[],X=null)=>{const n=P.at(-1)||T,L=n.c,t=X||P.at(-1),up=X?P:P.slic
     $('efav').replaceChildren(el('b',{},'よく使う'),favs().length?'':el('span',{class:'sub'},'星を押した言葉がここに並び、測定中に1回で選べます。'),...favs().map(p=>{const q=find(p),z=q.at(-1);return el('button',{class:'dotc',style:cv1(p[0]),onclick:()=>z.c.length?go(q):go(q.slice(0,-1),z)},z.n)}));
     $('ecrumb').replaceChildren(...[P.length?el('button',{class:'bk',onclick:()=>go(P.slice(0,-1))},'戻る'):null,el('b',{class:'tag aim'},'編集'),el('span',{},P.length?P.map(x=>x.n).join(' › '):'どんな匂い')].filter(Boolean));
     const a=el('input',{id:'enew','aria-label':'足す言葉',autocomplete:'off',placeholder:P.length?'言葉を足す':'分類を足す'}),add=()=>{const v=a.value.trim();if(!v)return a.focus();if(L.some(x=>x.n===v))return same();L.push({n:v,d:'',f:'',c:[]});saveT();right();$('enew').focus()};a.onkeydown=ent(add);
+    const q=$('eq').value.trim();$('ecrumb').hidden=$('efav').hidden=!!q;if(q)return $('eopts').replaceChildren(...hits(seek(q),q,h=>{$('eq').value='';$('eq').blur();h.x.c.length?go(h.ns):go(h.ns.slice(0,-1),h.x)},'検索を消すと、一覧から足せます。'));
     $('eopts').replaceChildren(...L.map(x=>el('div',{class:'wt'},
         el('button',{class:'w'+(x===X?' pick':''),style:cv1((P[0]||x).n),onclick:()=>x.c.length?go([...P,x]):go(P,x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d||'　')),
         el('button',{class:'star','aria-pressed':!!x.f,'aria-label':`${x.n}をよく使う`,onclick:()=>{x.f=x.f?'':'d';saveT();right()}},x.f?'★':'☆'))),
@@ -648,8 +660,8 @@ const edit=(P=[],X=null)=>{const n=P.at(-1)||T,L=n.c,t=X||P.at(-1),up=X?P:P.slic
       el('button',{class:'del',onclick:()=>{sib.splice(i,1);saveT();go(up);toast(`「${t.n}」を消しました。`,['元に戻す',()=>{sib.splice(i,0,t);saveT();edit(P,X)}])}},'削除'))}
   else card=el('div',{class:'now1'},el('div',{class:'sub'},'測定中と同じように押すと、中が開きます。開いた分類や選んだ言葉は、ここで直せます。星を押すと「よく使う」に入ります。'),
     el('button',{class:'del',onclick:()=>{const o=T;T=parse(W0);saveT();edit();toast('最初の選択肢に戻しました。',['取り消し',()=>{T=o;saveT();edit()}])}},'初期化'));
-  $('eleft').replaceChildren(card);right();if($('edit').hidden)show('edit')};
-$('toedit').onclick=()=>edit();
+  $('eleft').replaceChildren(card);redraw=right;right();if($('edit').hidden)show('edit')};
+$('toedit').onclick=()=>{$('eq').value='';edit()};
 const marks=()=>{$('ticks').replaceChildren(...(S.t0==null?[]:S.es.filter(e=>at(e)>=0&&at(e)<=264e4).map(e=>el('u',{style:`${col(e.w[0]?.[0])?'background:'+col(e.w[0][0])+';':''}left:${at(e)/264e2}%;`}))))};
 
 /* 時計 */
