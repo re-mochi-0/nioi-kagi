@@ -112,7 +112,7 @@ button.main,button[aria-pressed=true]{box-shadow:none}
 .now1 .go.hold,:is(#crumb,#ecrumb) .hold{background:none;box-shadow:none;border:2px dashed var(--sub);font-weight:700}
 button.del,.now1 button.del{box-shadow:none;background:none;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;color:var(--sub);padding:0 8px}
 #own #padx{background:var(--bg)}
-:is(#crumb,#ecrumb) .bk::before{content:'‹';margin-right:6px}
+.bk::before{content:'‹';margin-right:6px}
 #recb{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:700}
 #miss::before{content:'!';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor;font-size:13px;font-weight:700;line-height:1;margin-right:8px}
 .pl.on::before{content:'■'!important}.pl::before{content:'▶';font-size:.7em;margin-right:7px;vertical-align:.1em}
@@ -146,17 +146,27 @@ textarea{font:inherit;color:inherit;border:0;border-radius:12px;background:var(-
 .kb #mpadw,.kb #top0,.kb #mid~.f{display:none}
 .kb #toast{display:none}
 @media(max-width:640px){.kb #left{display:none}}
-/* ホームのタブ */
-#tabs{display:flex;gap:4px;max-width:1180px;margin:0 auto;padding:14px 18px 0;border-bottom:1.5px solid var(--mid)}
-#tabs button{box-shadow:none;border-radius:0;min-height:50px;padding:0 18px;font-size:18px;font-weight:700;color:var(--sub);border-bottom:4px solid transparent;margin-bottom:-1.5px}
-#tabs button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+/* 下のタブ。測定中は出さない */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:4px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1.5px solid var(--mid)}
+#tabs button{flex:0 1 180px;display:grid;justify-items:center;gap:1px;box-shadow:none;min-height:56px;padding:4px 0;font-size:14px;line-height:1.3;font-weight:700;color:var(--sub);border-radius:14px}
+#tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-current=page]{color:var(--ink);background:var(--soft)}
+body:has(#tabs:not([hidden])){padding-bottom:84px}body:has(#tabs:not([hidden])) #toast{bottom:92px}
+.kb #tabs{display:none}
+/* 履歴。日ごとにまとめ、1行を押すと開く */
+#sets{display:grid;gap:28px}.dayg h2{display:flex;gap:10px;align-items:baseline;padding-bottom:8px;border-bottom:1.5px solid var(--mid)}
+.hr{display:grid;grid-template-columns:74px minmax(0,1fr) 14px;gap:4px 12px;align-items:center;width:100%;text-align:left;box-shadow:none;border-radius:0;padding:14px 4px;white-space:normal;line-height:1.4}.hr+.hr{border-top:1px solid var(--soft)}
+.hr .no{font-size:20px;font-weight:700;align-self:start}.hr .nm{font-size:18px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hr .ws1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.hr .go1{color:var(--sub);font-size:22px}.hr .strip{position:relative;display:block;height:12px;border-radius:4px;background:var(--soft);margin-top:7px;overflow:hidden}.strip i{position:absolute;top:0;bottom:0;min-width:4px;background:var(--ink)}
+.badge{font-size:12px;line-height:1;padding:5px 9px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--sub);color:var(--sub)}
+#edit h1{padding:0 18px 10px}.bk{flex:none}@media(max-width:640px){#efav .sub{flex:1 1 0!important}}
 .which{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}.which .step{grid-template-columns:64px 104px 64px}
 .date{position:relative;display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:10px;background:var(--soft);font-size:22px;font-weight:700}
 .date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.date:focus-within{outline:3px solid #3b82f6;outline-offset:2px}
 .date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 @media(max-width:520px){.which{grid-template-columns:1fr}.which .step{grid-template-columns:80px 1fr 80px}}
 /* 選択肢の編集。測定中と同じ並びと色 */
-#edit{max-width:1180px;margin:0 auto;padding:12px 0 40px}#eright{grid-template-rows:auto auto auto}#eopts{overflow:visible}
+#edit{max-width:1180px;margin:0 auto;padding:28px 0 30px}#eright{grid-template-rows:auto auto auto}#eopts{overflow:visible}
 #eleft{align-self:start;position:sticky;top:0}
 .w.pick{outline:3px solid var(--aim);outline-offset:0}.w.new{background:none;border:2px dashed var(--sub)}
 .wt{position:relative;display:grid}.wt .w{padding-right:46px}
@@ -170,15 +180,15 @@ textarea{font:inherit;color:inherit;border:0;border-radius:12px;background:var(-
 </head>
 <body>
 
-<nav id="tabs" aria-label="画面"><button id="tohome" aria-current="page">測定</button><button id="toedit">匂いの選択肢</button></nav>
 <div id="home" class="page">
+  <h1>測定</h1>
   <div class="f"><b>何月何日の、何本目の測定ですか</b>
     <div class="which"><label class="date"><span id="dlab"></span><input type="date" id="mday" aria-label="測定した日"></label>
       <div class="step"><button id="nd" aria-label="1つ減らす">−</button><b id="nth"></b><button id="nu" aria-label="1つ増やす">＋</button></div></div></div>
   <div class="f"><label for="sample">試料の名前<span class="sub">　書かなくても始められます。後からでも入れられます。</span></label><input id="sample" class="big" autocomplete="off" placeholder="例　かつおだし"></div>
   <div class="f"><button class="main big" id="go">最初から</button><button class="big" id="go2">途中から</button><div class="sub">MS が動く前なら「最初から」、もう動いていれば「途中から」。どちらも、押すと録音が始まります。</div></div>
-  <div class="f" style="margin-top:14px"><h2>これまでの記録</h2><div id="sets"></div></div>
 </div>
+<div id="hist" class="page" hidden><h1>履歴</h1><div id="sets"></div></div>
 
 <div id="run" hidden>
   <header id="hd">
@@ -202,7 +212,7 @@ textarea{font:inherit;color:inherit;border:0;border-radius:12px;background:var(-
 </div>
 
 <div id="rev" class="page" hidden></div>
-<div id="edit" hidden><main><div id="eleft"></div><div id="eright"><div id="efav"></div><div id="ecrumb"></div><div id="eopts"></div></div></main></div>
+<div id="edit" hidden><h1>匂いの言葉</h1><main><div id="eleft"></div><div id="eright"><div id="efav"></div><div id="ecrumb"></div><div id="eopts"></div></div></main></div>
 
 <dialog id="dlg"><div>
   <h2>MS の時間を合わせる</h2>
@@ -220,15 +230,16 @@ textarea{font:inherit;color:inherit;border:0;border-radius:12px;background:var(-
   <div id="mpadw"><canvas id="mpad" aria-label="測定のメモの手書き"></canvas><span id="mhint">ここに手書き</span><button id="mpadx" class="del">消去</button></div>
   <button id="mx" class="main">閉じる</button>
 </div></dialog>
+<nav id="tabs" aria-label="画面"><button id="tohome" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 10v4l2.5 2M9.5 2.5h5"/></svg>測定</button><button id="tohist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>履歴</button><button id="toedit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7L20.5 12l-8.3 8.3zM8 8h.01"/></svg>言葉</button></nav>
 <div id="toast" role="status" hidden></div>
 
 <script>
 {
-/* 最初の選択肢。字下げ＝中の言葉、「:」の後ろ＝説明、*＝よく使う */
+/* 最初の選択肢。字下げ＝中の言葉、「:」の後ろ＝説明 */
 const W0=`
 甘い
  お菓子
-  カラメル:プリンのソース *
+  カラメル:プリンのソース
   バニラ:バニラアイス
   砂糖:綿あめ
   はちみつ:花の蜜の甘さ
@@ -270,7 +281,7 @@ const W0=`
  ナッツ:炒った木の実
   ピーナッツ:炒った落花生
   くるみ:渋い木の実
- 焦げ:おこげ *
+ 焦げ:おこげ
  パン
   焼きたてのパン:パン屋
   トースト:焼いた食パン
@@ -282,20 +293,20 @@ const W0=`
  焼いた肉:焼き肉
  焼き魚:焼いた魚の身
 だし・魚
- かつお節:削り節 *
- 煮干し:いりこ *
- だし:うま味のある汁 *
+ かつお節:削り節
+ 煮干し:いりこ
+ だし:うま味のある汁
  海藻
-  昆布:乾燥昆布 *
+  昆布:乾燥昆布
   昆布の佃煮:甘辛い昆布
   海苔:焼く前の海苔
  魚
-  焼き魚:焼いた魚の身 *
+  焼き魚:焼いた魚の身
   干物:乾いた魚の身
   血合い:魚の黒い身
   ツナ:まぐろの油漬け
   生魚:刺身、魚売り場
- しょうゆ:しょうゆだれ *
+ しょうゆ:しょうゆだれ
  コンソメ:スープの素
 青くさい
  草・葉
@@ -330,8 +341,8 @@ const W0=`
  石けん:固形石けん
  香水:化粧品売り場
 油・乳
- バター:溶かしバター *
- 牛乳:温めた牛乳 *
+ バター:溶かしバター
+ 牛乳:温めた牛乳
  生クリーム:乳の甘さ
  チーズ:発酵した乳
  揚げ油:天ぷら
@@ -349,8 +360,8 @@ const W0=`
  からし:鼻にくる辛さ
  わさび:鼻に抜ける辛さ
 臭い
- 硫黄:ゆで卵、温泉 *
- 生臭い:魚のはらわた *
+ 硫黄:ゆで卵、温泉
+ 生臭い:魚のはらわた
  腐敗・発酵
   生ごみ:腐った物
   納豆:大豆の発酵
@@ -370,7 +381,7 @@ const W0=`
   冷蔵庫:開けた時の匂い
  刺激臭:鼻にツンとくる
 煙・薬品
- 煙:燻製、たき火 *
+ 煙:燻製、たき火
  たばこ:吸う前の葉
  薬・消毒
   飲み薬:錠剤、薬箱
@@ -391,6 +402,8 @@ const W0=`
 `;
 const parse=t=>{const R={c:[]},st=[R];for(const l of t.split('\n')){if(!l.trim())continue;const k=l.search(/\S/),f=/\*/.test(l)?'d':'',[n,d='']=l.replace(/\s*\*/,'').trim().split(':'),o={n,d,f,c:[]};st[k].c.push(o);st[k+1]=o}return R};
 let T;try{T=JSON.parse(localStorage.getItem('sniff-words'))}catch{}if(!T?.c?.length)T=parse(W0);
+/* 前の版が最初から「よく使う」に入れていた言葉を、1回だけ外す */
+try{if(!localStorage.getItem('sniff-fav0')){const O=new Set('甘い＞お菓子＞カラメル/香ばしい＞焦げ/だし・魚＞かつお節/だし・魚＞煮干し/だし・魚＞だし/だし・魚＞海藻＞昆布/だし・魚＞魚＞焼き魚/だし・魚＞しょうゆ/油・乳＞バター/油・乳＞牛乳/臭い＞硫黄/臭い＞生臭い/煙・薬品＞煙'.split('/')),w=(n,p)=>n.c.forEach(x=>{const q=[...p,x.n];if(O.has(q.join('＞')))x.f='';w(x,q)});w(T,[]);if(localStorage.getItem('sniff-words'))localStorage.setItem('sniff-words',JSON.stringify(T));localStorage.setItem('sniff-fav0','1')}}catch{}
 const saveT=()=>{try{localStorage.setItem('sniff-words',JSON.stringify(T))}catch{toast('選択肢を保存できませんでした。')}};
 const J='＞';
 const $=i=>document.getElementById(i);
@@ -467,11 +480,21 @@ let mday=iso(Date.now()),auto=true;
 const setDay=d=>{mday=d||iso(Date.now());$('mday').value=mday;const[,m,n]=mday.split('-').map(Number);$('dlab').textContent=`${m}月${n}日${mday===iso(Date.now())?'（今日）':''}`;
   const l=sets.filter(s=>dayOf(s)===mday).sort((a,b)=>a.at-b.at).at(-1);setN(l?l.nth+1:1)};
 $('mday').onchange=()=>{setDay($('mday').value);auto=mday===iso(Date.now())};
-const fresh=()=>{if(auto&&mday!==iso(Date.now()))setDay()};document.addEventListener('visibilitychange',fresh);$('tohome').onclick=()=>show('home');
+const fresh=()=>{if(auto&&mday!==iso(Date.now()))setDay()};document.addEventListener('visibilitychange',fresh);$('tohome').onclick=()=>show('home');$('tohist').onclick=()=>show('hist');
 const setN=n=>{nth=Math.max(1,n);$('nth').textContent=nth+'本目';$('nd').disabled=nth<2};$('nd').onclick=()=>{setN(nth-1)};$('nu').onclick=()=>{setN(nth+1)};
 const keep=()=>{try{localStorage.setItem('sniff',JSON.stringify({live:$('run').hidden?null:S?.id}))}catch{}};
-const show=v=>{$('toast').hidden=true;for(const i of['home','run','rev','edit'])$(i).hidden=i!==v;scrollTo(0,0);for(const[b,n]of[['tohome','home'],['toedit','edit']])v===n?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');$('tabs').hidden=v!=='home'&&v!=='edit';if(v==='home')home()};navigator.storage?.persist?.();
-const home=()=>{auto=true;setDay();const L=[...sets].sort((a,b)=>b.id<a.id?-1:1);$('sets').replaceChildren(...(L.length?L.map(s=>el('div',{class:'set'},el('div',{},el('b',{},`${title(s)}`),el('div',{class:'sub'},`${new Date(s.at).toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})} 開始　匂い ${s.es.length}件　${s.recs.length?'録音あり':'録音なし'}`)),el('div',{class:'row'},el('button',{onclick:()=>review(s)},'見直し')))):[el('div',{class:'sub'},'まだありません。')]))};
+const show=v=>{$('toast').hidden=true;if(v!=='rev')quiet();for(const i of['home','hist','run','rev','edit'])$(i).hidden=i!==v;scrollTo(0,0);$('tabs').hidden=v==='run';
+  for(const[b,...n]of[['tohome','home'],['tohist','hist','rev'],['toedit','edit']])n.includes(v)?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
+  if(v==='home')home();if(v==='hist')hist()};navigator.storage?.persist?.();
+const home=()=>{auto=true;setDay()};
+const hist=()=>{const L=[...sets].sort((a,b)=>b.at-a.at),D=[...new Set(L.map(dayOf))].sort().reverse(),wd=d=>new Date(d+'T12:00').toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
+  const row=s=>{const E=s.es.filter(e=>!e.m),W=[...new Set(E.flatMap(e=>e.w.map(w=>w.at(-1))))],c=new Date(s.at).toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'});
+    return el('button',{class:'hr',onclick:()=>review(s)},el('span',{class:'no'},s.nth+'本目'),el('span',{},
+      el('span',{class:'nm'},s.sample||el('span',{class:'sub'},'試料名なし'),s.done?null:el('span',{class:'badge'},'途中')),
+      el('span',{class:'sub'},`${c} 開始　匂い ${E.length}件　${s.recs.length?'録音あり':'録音なし'}${has(s)?'　メモあり':''}`),
+      W.length?el('span',{class:'ws1'},W.join('、')):null,
+      s.t0!=null&&E.length?el('span',{class:'strip'},...E.map(e=>{const a=(e.ts-s.t0)/264e2;return a<0||a>100?null:el('i',{style:`left:${a}%;width:${Math.max(0,(e.en||e.ts)-e.ts)/264e2}%;${col(e.w[0]?.[0])?'background:'+col(e.w[0][0]):''}`})})):null),el('span',{class:'go1'},'›'))};
+  $('sets').replaceChildren(...(D.length?D.map(d=>{const l=L.filter(s=>dayOf(s)===d).sort((a,b)=>b.nth-a.nth||b.at-a.at);return el('div',{class:'dayg'},el('h2',{},wd(d),el('span',{class:'sub'},l.length+'本')),...l.map(row))}):[el('div',{class:'sub'},'まだありません。測定を終えると、ここに並びます。')]))};
 const begins=async mid=>{fresh();S={id:'s'+Date.now(),at:Date.now(),sample:$('sample').value.trim(),day:mday,nth,t0:null,es:[],recs:[]};sets.push(S);$('sample').value='';sel=null;fix=false;run();save();$('fine').hidden=true;$('micmsg').textContent='マイクを準備しています';ask(mid?'mid':'top');await startRec()};
 $('go').onclick=()=>begins(false);$('go2').onclick=()=>begins(true);
 
@@ -580,7 +603,7 @@ const edit=(P=[],X=null)=>{const n=P.at(-1)||T,L=n.c,t=X||P.at(-1),up=X?P:P.slic
     same=()=>toast('同じ言葉がもうあります。');
   /* 右側だけを描き直す。左の入力欄はそのまま残るので、書いた直後でも次の1回が効く */
   const right=()=>{const find=p=>{let m=T;return p.map(x=>m=m.c.find(y=>y.n===x))};
-    $('efav').replaceChildren(el('b',{},'よく使う'),...favs().map(p=>{const q=find(p),z=q.at(-1);return el('button',{class:'dotc',style:cv1(p[0]),onclick:()=>z.c.length?go(q):go(q.slice(0,-1),z)},z.n)}));
+    $('efav').replaceChildren(el('b',{},'よく使う'),favs().length?'':el('span',{class:'sub'},'星を押した言葉がここに並び、測定中に1回で選べます。'),...favs().map(p=>{const q=find(p),z=q.at(-1);return el('button',{class:'dotc',style:cv1(p[0]),onclick:()=>z.c.length?go(q):go(q.slice(0,-1),z)},z.n)}));
     $('ecrumb').replaceChildren(...[P.length?el('button',{class:'bk',onclick:()=>go(P.slice(0,-1))},'戻る'):null,el('b',{class:'tag aim'},'編集'),el('span',{},P.length?P.map(x=>x.n).join(' › '):'どんな匂い')].filter(Boolean));
     const a=el('input',{id:'enew','aria-label':'足す言葉',autocomplete:'off',placeholder:P.length?'言葉を足す':'分類を足す'}),add=()=>{const v=a.value.trim();if(!v)return a.focus();if(L.some(x=>x.n===v))return same();L.push({n:v,d:'',f:'',c:[]});saveT();right();$('enew').focus()};a.onkeydown=ent(add);
     $('eopts').replaceChildren(...L.map(x=>el('div',{class:'wt'},
@@ -649,7 +672,7 @@ const review=async s=>{S=s;await prep(s);const inkable=[];const P=$('rev');
   const tsv=()=>[...s.es.map(e=>line(e.m?'':clean(e.w.map(w=>w.join(J)).join('、')),e.s||'',[e.m?'装置の'+name(e):'',when(e),e.ink?'手書きあり':''])),...(has(s)?[line('','',['測定のメモ：'+[s.memo.text.trim(),s.memo.ink?'手書きあり':''].filter(Boolean).join('、')])]:[])].join('\n');
   const nm=el('input',{id:'rname','aria-label':'試料の名前',autocomplete:'off',placeholder:'例　かつおだし'});nm.value=s.sample;nm.oninput=()=>{s.sample=nm.value.trim();S=s;save();P.querySelector('h1').textContent=title(s)};
   P.replaceChildren(...[
-    el('div',{class:'row',style:'justify-content:space-between'},el('h1',{},title(s)),el('button',{onclick:()=>{quiet();show('home')}},'ホーム')),
+    el('div',{class:'row',style:'flex-wrap:nowrap'},el('button',{class:'bk',onclick:()=>show('hist')},'戻る'),el('h1',{},title(s))),
     el('div',{class:'row'},el('button',{class:'main',onclick:async()=>{try{await navigator.clipboard.writeText(tsv());toast(`${s.es.length}件コピーしました。「匂い嗅ぎ記録」の A 列に貼ってください。`)}catch{toast('コピーできませんでした。もう一度押してください。')}}},'コピー'),
       ...s.recs.map((r,i)=>el('button',{onclick:()=>{const b=pls[r.id]?.b;b?file(`匂い嗅ぎ_${day(s).replace('/','-')}_${s.nth}本目${s.sample?'_'+s.sample.replace(/[\\/:*?"<>|]/g,''):''}${s.recs.length>1?'_'+(i+1):''}.${r.mime.includes('mp4')?'m4a':'webm'}`,b):toast('この端末に録音が残っていません。')}},'保存'+(s.recs.length>1?' '+(i+1):''))),
       el('button',{onclick:()=>{quiet();sel=null;fix=false;s.done=false;run();save();startRec()}},'再開'),
