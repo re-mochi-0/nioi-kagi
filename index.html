@@ -5,12 +5,14 @@
 <title>匂い嗅ぎ記録</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#121213" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="匂い嗅ぎ記録">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light;--bg:#fff;--soft:#f1f1f2;--mid:#dcdcde;--ink:#111;--sub:#5c5c60;--on:#fff;--rec:#d0021b}
@@ -18,6 +20,10 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121213;--soft:#212123;--mid:#3a3a3d;--ink:#f3f3f3;--sub:#a9a9ae;--on:#111;--rec:#ff5a5f}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}@media(max-width:640px){html{scroll-padding-bottom:170px}}
+/* ホーム画面から開くと、iPad は時計の帯に画面の中身をぼかして重ね、くすませる。上端に固定した色の帯があると、その色で塗る */
+html{background:var(--bg)}
+#sky{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 8px);z-index:4;background:var(--bg)}#sky.now{background:var(--ink)}.kb #sky{height:env(safe-area-inset-top)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button,input,select{font:inherit;color:inherit}
 button{border:0;border-radius:10px;background:var(--soft);min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
@@ -38,7 +44,7 @@ h1{font-size:28px;line-height:1.3;margin:0}h2{font-size:18px;line-height:1.4;mar
 .meter{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;flex:1}.meter i{transition:width .1s;display:block;height:100%;width:0;background:var(--ink)}
 .set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0}
 /* 嗅ぐ画面 */
-#run{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+#run{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);height:calc(100dvh - env(safe-area-inset-top));display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 header{padding:10px 18px 12px;display:grid;gap:8px}
 .top{display:flex;align-items:center;gap:18px}
 #clock{font-size:60px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;background:none;padding:0;min-height:60px}
@@ -90,8 +96,8 @@ main{display:grid;grid-template-columns:372px minmax(0,1fr);min-height:0}
 dialog{border:0;border-radius:18px;padding:24px;background:var(--bg);color:var(--ink);width:min(440px,92vw)}dialog::backdrop{background:#0008}
 dialog form,dialog>div{display:grid;gap:16px}
 #clk{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center}#clk input{font-size:28px;text-align:center;min-height:60px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:12px;padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:9;max-width:92vw}#toast{pointer-events:none;width:max-content}#toast button{flex:none;background:#8886;color:inherit;pointer-events:auto}
-#run:not([hidden])~#toast{left:18px;bottom:72px;transform:none;max-width:346px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:12px;padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:9;max-width:92vw}#toast{pointer-events:none;width:max-content}#toast button{flex:none;background:#8886;color:inherit;pointer-events:auto}
+#run:not([hidden])~#toast{left:18px;bottom:calc(72px + env(safe-area-inset-bottom));transform:none;max-width:346px}
 :is(#crumb,#ecrumb).top0{min-height:30px}
 /* ボタンの見た目は役割で分ける
    黒＝記録を進める／灰の面＝匂いの言葉（丸い形はよく使う）／つながった3つ＝強さ／点線＝選びかけ／細い枠＝画面の操作／下線＝消す／赤＝録音 */
@@ -134,15 +140,15 @@ textarea{font:inherit;color:inherit;border:0;border-radius:12px;background:var(-
 @media(max-height:780px){#pad{height:106px}:is(#opts,#eopts){grid-auto-rows:minmax(70px,auto)}.w{padding:5px 14px}}
 @media(max-width:1000px){.now1 .two .st{flex-basis:102px}.now1 .two .go{padding:0 6px;font-size:15px}main{grid-template-columns:300px minmax(0,1fr)}:is(#opts,#eopts){grid-template-columns:repeat(auto-fill,minmax(136px,1fr));grid-auto-rows:minmax(70px,auto)}.w{padding:5px 12px}.w b{font-size:18px}:is(#fav,#efav) button{padding:0 10px;font-size:15px}#clock{font-size:46px}#state{font-size:18px}.top{gap:12px}.top button:not(#clock){padding:0 12px}#recs.off:has(#recb:not([hidden])) .dot,#recs.off:has(#recb:not([hidden])) #rect{display:none}#recs .meter{width:44px}#run:not([hidden])~#toast{max-width:274px}}
 @media(max-width:800px){main{grid-template-columns:236px minmax(0,1fr)}:is(#opts,#eopts){grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.w b{font-size:16.5px}.w b i{margin-left:3px}:is(#left,#eleft){padding-left:12px}.now1{padding:10px}.now1 .t{font-size:19px}.now1 button{padding:0 10px}.st small{display:none}.e{grid-template-columns:92px minmax(0,1fr) 16px}#miss{padding:0 6px;font-size:14px}#recs .meter{display:none}#run:not([hidden])~#toast{left:12px;max-width:214px;flex-wrap:wrap}}
-@media(max-width:640px){#run{height:auto;overflow:visible}main{grid-template-columns:minmax(0,1fr)}:is(#left,#eleft){padding:6px 14px;order:2}#cur{max-height:none}#log{max-height:200px;min-height:0;flex:none}:is(#right,#eright){padding:6px 14px 10px}:is(#opts,#eopts){overflow:visible;grid-template-columns:1fr 1fr}.st small{display:inline}.top{flex-wrap:wrap}#info{flex:1 1 180px}header{position:sticky;top:0;background:var(--bg);z-index:3}:is(#fav,#efav){flex-wrap:nowrap;overflow-x:auto}:is(#fav,#efav)>*{flex:none}#next{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4}#run{padding-bottom:88px}#run:not([hidden])~#toast{left:14px;right:14px;bottom:88px;width:auto;max-width:none}}
+@media(max-width:640px){#run{height:auto;overflow:visible}main{grid-template-columns:minmax(0,1fr)}:is(#left,#eleft){padding:6px 14px;order:2}#cur{max-height:none}#log{max-height:200px;min-height:0;flex:none}:is(#right,#eright){padding:6px 14px 10px}:is(#opts,#eopts){overflow:visible;grid-template-columns:1fr 1fr}.st small{display:inline}.top{flex-wrap:wrap}#info{flex:1 1 180px}header{position:sticky;top:0;background:var(--bg);z-index:3}:is(#fav,#efav){flex-wrap:nowrap;overflow-x:auto}:is(#fav,#efav)>*{flex:none}#next{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4}#run{padding-bottom:88px}#run:not([hidden])~#toast{left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));width:auto;max-width:none}}
 /* 画面のキーボードが出ている間は、残った高さに詰めて並べる */
-.kb #run{position:fixed;left:0;right:0;top:var(--vt);height:var(--vh);padding-bottom:0;overflow:hidden}
+.kb #run{position:fixed;left:0;right:0;top:max(var(--vt),env(safe-area-inset-top));height:calc(var(--vt) + var(--vh) - max(var(--vt),env(safe-area-inset-top)));padding-bottom:0;overflow:hidden}
 .kb header{padding:4px 14px;position:static}.kb .bar,.kb #what,.kb #padw,.kb #fav,.kb #foot,.kb #log{display:none}
 .kb #clock{font-size:30px;min-height:40px}.kb #state{font-size:16px}.kb .top button:not(#clock){min-height:38px}
 .kb main{min-height:0}.kb #right{grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding-bottom:8px}.kb #own input,.kb #own button{min-height:46px}
 .kb #crumb{min-height:38px}.kb #opts{grid-auto-rows:minmax(50px,auto);overflow-y:auto}.kb .w span{display:none}.kb .w{padding:4px 12px;align-content:center}.kb .w b{font-size:17px}
 .kb #next{min-height:44px;position:static}.kb #left{gap:8px;padding-bottom:8px}
-.kb dialog[open]{margin:calc(var(--vt) + 8px) auto 0;max-height:calc(var(--vh) - 16px);overflow-y:auto;padding:14px 18px}.kb dialog>div{gap:10px}
+.kb dialog[open]{margin:calc(max(var(--vt),env(safe-area-inset-top)) + 8px) auto 0;max-height:calc(var(--vt) + var(--vh) - max(var(--vt),env(safe-area-inset-top)) - 16px);overflow-y:auto;padding:14px 18px}.kb dialog>div{gap:10px}
 .kb #mpadw,.kb #top0,.kb #mid~.f{display:none}
 .kb #toast{display:none}
 @media(max-width:640px){.kb #left{display:none}}
@@ -151,7 +157,7 @@ textarea{font:inherit;color:inherit;border:0;border-radius:12px;background:var(-
 #tabs button{flex:0 1 180px;display:grid;justify-items:center;gap:1px;box-shadow:none;min-height:56px;padding:4px 0;font-size:14px;line-height:1.3;font-weight:700;color:var(--sub);border-radius:14px}
 #tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tabs button[aria-current=page]{color:var(--ink);background:var(--soft)}
-body:has(#tabs:not([hidden])){padding-bottom:84px}body:has(#tabs:not([hidden])) #toast{bottom:92px}
+body:has(#tabs:not([hidden])){padding-bottom:calc(84px + env(safe-area-inset-bottom))}body:has(#tabs:not([hidden])) #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .kb #tabs{display:none}
 /* 履歴。日ごとにまとめ、1行を押すと開く */
 #sets{display:grid;gap:28px}.dayg h2{display:flex;gap:10px;align-items:baseline;padding-bottom:8px;border-bottom:1.5px solid var(--mid)}
@@ -170,7 +176,7 @@ body:has(#tabs:not([hidden])){padding-bottom:84px}body:has(#tabs:not([hidden])) 
 @media(max-width:520px){.which{grid-template-columns:1fr}.which .step{grid-template-columns:80px 1fr 80px}}
 /* 選択肢の編集。測定中と同じ並びと色 */
 #edit{max-width:1180px;margin:0 auto;padding:28px 0 30px}#eright{grid-template-rows:auto auto auto}#eopts{overflow:visible}
-#eleft{align-self:start;position:sticky;top:0}
+#eleft{align-self:start;position:sticky;top:calc(env(safe-area-inset-top) + 8px)}
 .w.pick{outline:3px solid var(--aim);outline-offset:0}.w.new{background:none;border:2px dashed var(--sub)}
 .wt{position:relative;display:grid}.wt .w{padding-right:46px}
 .wt .star,.wt .star[aria-pressed=true]{position:absolute;right:0;top:0;bottom:0;width:46px;padding:0;background:none;box-shadow:none;font-size:22px;line-height:1;color:var(--sub);min-height:0}.wt .star[aria-pressed=true]{color:var(--ink)}
@@ -182,6 +188,7 @@ body:has(#tabs:not([hidden])){padding-bottom:84px}body:has(#tabs:not([hidden])) 
 </style>
 </head>
 <body>
+<div id="sky"></div>
 
 <div id="home" class="page">
   <h1>測定</h1>
@@ -488,7 +495,7 @@ $('mday').onchange=()=>{setDay($('mday').value);auto=mday===iso(Date.now())};
 const fresh=()=>{if(auto&&mday!==iso(Date.now()))setDay()};document.addEventListener('visibilitychange',fresh);$('tohome').onclick=()=>show('home');$('tohist').onclick=()=>show('hist');
 const setN=n=>{nth=Math.max(1,n);$('nth').textContent=nth+'本目';$('nd').disabled=nth<2};$('nd').onclick=()=>{setN(nth-1)};$('nu').onclick=()=>{setN(nth+1)};
 const keep=()=>{try{localStorage.setItem('sniff',JSON.stringify({live:$('run').hidden?null:S?.id}))}catch{}};
-const show=v=>{$('toast').hidden=true;if(v!=='rev')quiet();for(const i of['home','hist','run','rev','edit'])$(i).hidden=i!==v;scrollTo(0,0);$('tabs').hidden=v==='run';
+const show=v=>{$('toast').hidden=true;if(v!=='rev')quiet();for(const i of['home','hist','run','rev','edit'])$(i).hidden=i!==v;scrollTo(0,0);$('tabs').hidden=v==='run';$('sky').className=v==='run'?$('hd').className:'';
   for(const[b,...n]of[['tohome','home'],['tohist','hist','rev'],['toedit','edit']])n.includes(v)?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
   if(v==='home')home();if(v==='hist'){$('bkask').replaceChildren();hist()}};navigator.storage?.persist?.();
 const home=()=>{auto=true;setDay()};
@@ -636,7 +643,7 @@ const marks=()=>{$('ticks').replaceChildren(...(S.t0==null?[]:S.es.filter(e=>at(
 const tick=()=>{if($('run').hidden)return;const h=$('hd');let s='MS の時間を合わせてください',now=false;
   if(S.t0==null){$('clock').textContent='--:--';$('pos').hidden=true}else{const t=Date.now()-S.t0,m=t/6e4;$('clock').textContent=mmss(t);$('pos').hidden=false;$('pos').style.left=Math.min(100,Math.max(0,m/44*100))+'%';
     if(m<4)s='嗅ぎ始めるまで '+mmss(24e4-t+999);else if(m<35){s='嗅ぐ　残り '+mmss(21e5-t+999);now=true}else if(m<44)s='嗅ぎ終わり。休む';else s='MS の測定が終わる時間'}
-  $('state').textContent=s;h.className=now?'now':'';$('dclk').textContent=$('clock').textContent;
+  $('state').textContent=s;h.className=$('sky').className=now?'now':'';$('dclk').textContent=$('clock').textContent;
   const on=recOK(),wt=begin||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'off';$('rect').textContent=S.done?'':on?'録音中 '+mmss(Date.now()-recAt):wt?'マイクを確認中':bytes&&!heard&&mr?.state==='recording'?'音が入っていません':'録音していません';$('recb').hidden=S.done||on||wt;
   for(const d of document.querySelectorAll('.dur')){const x=len(Date.now()-d.dataset.ts);if(d.textContent!==x)d.textContent=x}
   if(S.done||document.activeElement?.id==='ownw')return;const q=Date.now()-idle;if(draft&&q>10000){hold();if(fix)rest();else{done();cur()}}else if(fix&&q>20000)rest()};
