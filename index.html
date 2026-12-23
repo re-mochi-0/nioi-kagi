@@ -221,6 +221,13 @@ button.bad{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:70
 .e{grid-template-columns:106px minmax(0,1fr) auto}.e .ns,.nsb{font-size:13px;line-height:1;padding:6px 9px;border-radius:12px;color:var(--on);background:var(--aim);font-weight:700;white-space:nowrap}
 .rst{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rst button{min-height:44px;padding:0 14px}#nos{box-shadow:inset 0 0 0 2px var(--aim)}
 @media(max-width:640px){#str{grid-template-columns:1fr;gap:6px;padding:8px}#str .lb{display:flex;gap:8px;align-items:baseline;padding-left:4px}#str button{min-height:48px;font-size:17px}#str button small{font-size:13px;margin-left:4px}}
+/* 測る順番 */
+.ordh{display:flex;gap:12px;align-items:center;justify-content:space-between}.ordh button{flex:none}#ordl{display:flex;flex-wrap:wrap;gap:8px}#ordl:empty{display:none}
+#ordl button{display:flex;gap:9px;align-items:center;font-weight:700;max-width:100%;overflow:hidden}#ordl button i{font-style:normal;font-weight:500;color:var(--sub);font-variant-numeric:tabular-nums}#ordl button[aria-pressed=true] i{color:inherit}
+#ordl button.dn{opacity:1;color:var(--sub);background:var(--soft);box-shadow:none;font-weight:500}#ordl button.dn::after{content:'✓'}
+#obox{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--soft);border-radius:12px;max-height:46vh;overflow-y:auto}#ono{padding:12px 0 12px 14px;text-align:right;color:var(--sub);white-space:pre;font-variant-numeric:tabular-nums}#ono,#otext{line-height:1.75;font-size:17px}#otext{background:none;overflow-x:auto;overflow-y:hidden}
+#otext:focus-visible{outline:none}#obox:focus-within{outline:3px solid #3b82f6;outline-offset:2px}.kb #obox{max-height:none}
+@media(min-width:900px){#ordf{grid-column:1/-1}}
 /* 選ぶ欄の矢印。端に張りつかないように自分で置く */
 select{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23838388' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:20px}
 #cmp1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23838388' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;padding-right:24px;background-position:right 5px center;background-size:15px}
@@ -244,6 +251,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:
   :is(#crumb,#ecrumb){font-size:15px;min-height:34px;gap:9px}:is(#crumb,#ecrumb) button{font-size:13.5px}.tag{font-size:12px;padding:5px 9px}
   .now1{padding:11px 12px;border-radius:12px;gap:8px}.now1 .t{font-size:17px}.now1 .n{font-size:14px}.ws button{min-height:30px}.st button{min-height:34px;font-size:14px}.st small{font-size:12px}#next{min-height:40px;font-size:14.5px}
   .e{grid-template-columns:64px minmax(0,1fr) auto;padding:5px 6px}#miss::before{width:16px;height:16px;font-size:11px;margin-right:6px}#pad{height:130px}#hint,#mhint{font-size:13px}#own #padx{min-height:30px;font-size:12.5px}.ord button{font-size:15px}
+  #ordl{gap:6px}#ordl button{font-size:13.5px;min-height:32px}#ono,#otext{font-size:14px}
   #str{padding:6px 6px 6px 12px;border-radius:10px;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#str .lb b{font-size:14px}#str button{min-height:36px;font-size:14.5px}#str button small{font-size:12.5px}.e .ns,.nsb{font-size:11.5px;padding:4px 7px}.rst button{min-height:30px}
   #toast{font-size:13.5px;padding:8px 14px;border-radius:10px}#run:not([hidden])~#toast{bottom:62px;max-width:274px}
 }
@@ -265,9 +273,10 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:
   <div class="f"><b>測定した日と、<span id="nof"></span>何本目か</b>
     <div class="which"><label class="date"><span id="dlab"></span><input type="date" id="mday" aria-label="測定した日"></label>
       <div class="step"><button id="nd" aria-label="1つ減らす">−</button><b id="nth"></b><button id="nu" aria-label="1つ増やす">＋</button></div></div></div>
+  <div class="f" id="ordf"><div class="ordh"><b>測る順番<span class="sub" id="ords"></span></b><button id="orde"></button></div><div id="ordl"></div></div>
   <div class="f" id="smpf"><label for="sample">試料の名前<span class="sub">　後からでも入れられます。</span></label><input id="sample" class="big" autocomplete="off" placeholder="例　かつおだし"></div>
   <div class="f" id="cmpf"><label for="cmp0">比べる測定<span class="sub">　前に匂った時間が、測定中の上の帯に並びます。</span></label><select id="cmp0" class="big"></select></div>
-  <div class="f"><button class="main big" id="go">測定開始</button><div class="sub">押すと録音が始まり、次の画面で MS の時間を合わせます。MS がもう動いていても始められます。</div></div>
+  <div class="f"><button class="main big" id="go">測定開始</button><div class="sub">次の画面で MS の時間を合わせると、録音が始まります。MS がもう動いていても始められます。</div></div>
 </div>
 <div id="lib" hidden><div id="hist" class="page" hidden><div class="row" style="justify-content:space-between"><h1>履歴</h1><button id="hsel">選択</button></div>
   <div class="bkbox"><div class="row"><button id="bkall">まとめて保存</button><button id="bkin">読み込み</button></div><div class="sub" id="bkmsg"></div><div id="bkask"></div><input type="file" id="bkfile" aria-label="保存したファイル" hidden></div>
@@ -301,7 +310,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:
 
 <dialog id="dlg"><div>
   <h2>MS の時間を合わせる</h2>
-  <div class="f" id="top0"><b>MS をこれから動かす時</b><span class="sub">MS が動き出した瞬間に押します。</span><button class="main big" id="zero">0分0秒</button></div>
+  <div class="f" id="top0"><b>MS をこれから動かす時</b><span class="sub">MS が動き出した瞬間に押します。録音も始まります。</span><button class="main big" id="zero">0分0秒</button></div>
   <div class="f" id="mid"><b>MS がもう動いている時</b><div class="sub">少し先の時間を入れておき、モニターがその時間になった瞬間に押します。</div>
     <div id="clk"><input id="mm" inputmode="numeric" maxlength="2" aria-label="分"><span>分</span><input id="ss" inputmode="numeric" maxlength="2" aria-label="秒"><span>秒</span></div>
     <button id="setclk" class="big">決定</button></div>
@@ -311,6 +320,9 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:
 </div></dialog>
 <dialog id="cdlg"><div><h2 id="cq"></h2><div id="cl"></div><div class="sub" id="cs"></div><button id="cok" class="bad big">削除</button><button id="cx">閉じる</button></div></dialog>
 <dialog id="xdlg"><div><div><h2>実験に入れる</h2><div class="sub">選んだ記録に、測定した順で番号を付け直します。</div></div><div id="xbox"></div><button id="xok" class="main big">決定</button><button id="xx">閉じる</button></div></dialog>
+<dialog id="odlg"><div><div><h2>測る順番</h2><div class="sub" id="oq"></div></div>
+  <div id="obox"><div id="ono" aria-hidden="true"></div><textarea id="otext" rows="6" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="試料の名前を1行に1つ"></textarea></div>
+  <button id="ook" class="main big">決定</button><button id="ox">閉じる</button></div></dialog>
 <dialog id="mdlg"><div>
   <div><h2>測定のメモ</h2><div class="sub">時間は付きません。測定1本につき1つ、いつでも書き足せます。</div></div>
   <textarea id="mtext" rows="4" aria-label="測定のメモ" placeholder="文字で書く"></textarea>
@@ -519,7 +531,8 @@ const say=m=>{$('micmsg').textContent=m;if(!$('dlg').open)toast(m)};
 /* 音の大きさを測る部分。iPad は、ほかのアプリから戻ると録音は続くのにここだけ止まることがあるので、作り直せるようにする */
 const ctx=()=>{const A=window.AudioContext||window.webkitAudioContext;try{ac=ac&&ac.state!=='closed'?ac:new A();ac.onstatechange=()=>{if(ac.state!=='running'&&ac.state!=='closed'&&mr?.state==='recording')cut=true};ac.resume?.()}catch{}};
 const wire=re=>{if(re){const o=ac;if(o)o.onstatechange=null;ac=null;o?.close?.().catch(()=>{});ctx()}try{an=ac.createAnalyser();an.fftSize=512;src=ac.createMediaStreamSource(stream);src.connect(an);ac.resume?.()}catch{an=null}zero=0};
-const mic=async()=>{
+let micp=null;const mic=()=>micp||(micp=mic0().finally(()=>{micp=null})),pre=()=>!!S&&!S.done&&S.t0==null&&mr?.state!=='recording';  // pre＝MS の時間を合わせる前。マイクは確かめるが、まだ録音しない
+const mic0=async()=>{
   const t=stream?.getAudioTracks()[0];if(t?.readyState==='live'&&!t.muted){if(cut||ac?.state!=='running')wire(true);return true}offMic();
   if(cut&&ac){ac.onstatechange=null;ac.close?.().catch(()=>{});ac=null}ctx();  // 押した瞬間に作らないと iPad では動かない
   try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('この端末では録音できない');const get=a=>navigator.mediaDevices.getUserMedia({audio:a});stream=await(dev?get({deviceId:{exact:dev}}).catch(e=>{if(e.name==='NotAllowedError')throw e;dev='';return get(true)}):get(true))}
@@ -532,7 +545,8 @@ const devs=async()=>(await navigator.mediaDevices.enumerateDevices()).filter(d=>
 const nowId=()=>stream?.getAudioTracks()[0]?.getSettings?.().deviceId||'';
 const listMics=async()=>{try{const L=(await devs()).filter(d=>d.deviceId!=='default'),n=nowId(),lb=stream?.getAudioTracks()[0]?.label||'',s=$('msel');
   s.replaceChildren(...L.map((d,i)=>el('option',{value:d.deviceId},d.label||'マイク '+(i+1))));const c=L.find(d=>d.deviceId===n)||L.find(d=>d.label&&lb.includes(d.label));if(c)s.value=c.deviceId;s.hidden=!L.length}catch{}};
-const swap=async id=>{dev=id;const old=mr;await stopRec();if(old?.drop)await old.drop();offMic();await startRec()};
+const ready=async()=>{if(await mic()&&pre())$('micmsg').textContent='声を出すと、上のバーが動きます。録音は、時間を合わせた時に始まります。'};
+const swap=async id=>{dev=id;if(pre()){offMic();return ready()}const old=mr;await stopRec();if(old?.drop)await old.drop();offMic();await startRec()};
 const silent=async()=>{if(begin)return;
   if(okd.has(nowId())&&fixn<2){fixn++;if(fixn===1)return wire(true);await stopRec();offMic();return startRec()}  // さっきまで音が来ていたマイク：測る部分だけ作り直し、だめならマイクをつなぎ直す
   heard=false;tried.add($('msel').value||nowId());
@@ -563,7 +577,7 @@ let wl=null;const awake=async()=>{try{wl=await navigator.wakeLock?.request('scre
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let backing=false;
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||$('run').hidden||S.done||backing)return;backing=true;
   try{awake();zero=fixn=0;tried.clear();const gap=Date.now()-last>4000;ac?.resume?.();for(let i=0;i<8&&(begin||stream?.getAudioTracks()[0]?.muted||(ac&&ac.state!=='running'));i++)await wait(200);
-    if(document.hidden||$('run').hidden||S.done)return;
+    if(document.hidden||$('run').hidden||S.done)return;if(pre()&&!S.recs.length)return void await ready();
     if(cut||gap||mr?.state!=='recording'||stream?.getAudioTracks()[0]?.muted){cut=true;await stopRec();await startRec()}}finally{backing=false}});
 /* 音を測る部分は、画面に触れないと動き出さないことがある */
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running'&&ac.state!=='closed')ac.resume?.()},true);
@@ -577,7 +591,10 @@ let tt=0;const toast=(s,b)=>{const t=$('toast');t.replaceChildren(s);if(b)t.appe
 const iso=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},dayOf=s=>s.day||iso(s.at),day=s=>dayOf(s).split('-').slice(1).map(Number).join('/'),
   title=s=>`${s.exp||day(s)}　${s.nth}本目${s.sample?'　'+s.sample:''}`,label=s=>{const n=(s.exp?s.exp+' ':'')+s.nth+'本目';return s.sample?`${s.sample}（${n}）`:n};
 /* 実験の名前（s.exp）を付けると「その実験の何本目」、付けなければ「その日の何本目」で数える */
-const exps=()=>[...new Set([...sets].sort((a,b)=>b.at-a.at).map(s=>s.exp).filter(Boolean))],nextN=(x,d,me)=>{const l=sets.filter(s=>s!==me&&(x?s.exp===x:!s.exp&&dayOf(s)===d)).sort((a,b)=>a.at-b.at).at(-1);return l?l.nth+1:1};
+/* 測る順番。実験（なければ日付）ごとに {何本目:試料の名前} を持つ */
+let plan={};try{plan=JSON.parse(localStorage.getItem('sniff-plan'))||{}}catch{}
+const savP=()=>{try{localStorage.setItem('sniff-plan',JSON.stringify(plan))}catch{toast('順番を保存できませんでした。')}},pk=()=>xp?'x:'+xp:'d:'+mday,savX=()=>{try{localStorage.setItem('sniff-xp',xp)}catch{}};
+const exps=()=>[...new Set([...Object.keys(plan).filter(k=>k.startsWith('x:')&&!sets.some(s=>s.exp===k.slice(2))).map(k=>k.slice(2)),...[...sets].sort((a,b)=>b.at-a.at).map(s=>s.exp).filter(Boolean)])],nextN=(x,d,me)=>{const l=sets.filter(s=>s!==me&&(x?s.exp===x:!s.exp&&dayOf(s)===d)).sort((a,b)=>a.at-b.at).at(-1);return l?l.nth+1:1};
 const setX=(s,x)=>{if(x)s.exp=x;else delete s.exp};
 /* 実験を選ぶ欄。on(名前, 打っている途中か) */
 const expS=(v,on,none='指定しない（日付で数える）')=>{const L=exps(),s=el('select',{class:'big','aria-label':'実験'}),i=el('input',{class:'big','aria-label':'新しい実験の名前',placeholder:'例　卵の予備解析',autocomplete:'off',maxlength:'40'});if(v&&!L.includes(v))L.unshift(v);
@@ -590,7 +607,17 @@ const setDay=d=>{mday=d||iso(Date.now());$('mday').value=mday;const[,m,n]=mday.s
 const cnt=()=>{$('nof').textContent=xp?`「${xp}」の`:'その日の';setN(nextN(xp,mday))};
 $('mday').onchange=()=>{const n=nth;setDay($('mday').value);if(xp)setN(n);auto=mday===iso(Date.now())};
 const fresh=()=>{if(auto&&mday!==iso(Date.now()))setDay()};document.addEventListener('visibilitychange',fresh);$('tohome').onclick=()=>show('home');$('tohist').onclick=()=>show('hist');
-const setN=n=>{nth=Math.max(1,n);$('nth').textContent=nth+'本目';$('nd').disabled=nth<2};$('nd').onclick=()=>{setN(nth-1)};$('nu').onclick=()=>{setN(nth+1)};
+/* 何本目かに合わせて、並べておいた名前を入れる。自分で書いた名前は変えない */
+let autoS='';const fill=()=>{const i=$('sample'),v=plan[pk()]?.[nth]||'';if(!i.value.trim()||i.value===autoS)i.value=autoS=v};
+const ordL=()=>{const p=plan[pk()]||{},nx=nextN(xp,mday),M=new Map([...sets].sort((a,b)=>a.at-b.at).filter(s=>xp?s.exp===xp:!s.exp&&dayOf(s)===mday).map(s=>[s.nth,s.sample||'名前なし'])),N=[...new Set([...M.keys(),...Object.keys(p).map(Number)])].filter(n=>n>=nx-3).sort((a,b)=>a-b),more=Object.keys(p).some(n=>n>=nx);
+  $('ords').textContent=N.some(n=>!M.has(n))?'':'　先に並べておくと、何本目かに合わせて名前が入ります。';$('orde').textContent=more?'編集':'追加';
+  $('ordl').replaceChildren(...(more?N:[]).map(n=>{const d=M.has(n),b=el('button',{...(d?{class:'dn'}:{'aria-pressed':n===nth}),onclick:()=>setN(n)},el('i',{},String(n)),d?M.get(n):p[n]);b.disabled=d;return b}))};
+const setN=n=>{nth=Math.max(1,n);$('nth').textContent=nth+'本目';$('nd').disabled=nth<2;fill();ordL()};
+const ono=()=>{const n=$('otext').value.split('\n').length,k=+$('ono').dataset.k;$('otext').rows=Math.max(6,n);$('ono').textContent=Array.from({length:Math.max(6,n)},(_,i)=>i+k).join('\n')};
+$('orde').onclick=()=>{const k=nextN(xp,mday),p=plan[pk()]||{},m=Math.max(0,...Object.keys(p).map(Number)),L=[];for(let i=k;i<=m;i++)L.push(p[i]||'');$('ono').dataset.k=k;$('oq').textContent=`${xp?`「${xp}」`:$('dlab').textContent}の${k}本目から順に、試料の名前を1行に1つずつ書きます。`;$('otext').value=L.join('\n');$('odlg').showModal();ono();$('otext').focus()};
+$('otext').oninput=ono;$('ox').onclick=()=>$('odlg').close();
+$('ook').onclick=()=>{const k=+$('ono').dataset.k,q={};for(const[i,v]of Object.entries(plan[pk()]||{}))if(+i<k)q[i]=v;$('otext').value.split('\n').forEach((v,i)=>{v=v.replace(/\s+/g,' ').trim();if(v)q[k+i]=v});if(Object.keys(q).some(i=>+i>=k))plan[pk()]=q;else delete plan[pk()];savP();savX();$('odlg').close();setN(k)};
+$('nd').onclick=()=>{setN(nth-1)};$('nu').onclick=()=>{setN(nth+1)};
 const keep=()=>{try{localStorage.setItem('sniff',JSON.stringify({live:$('run').hidden?null:S?.id}))}catch{}};
 /* 幅が広い時は、履歴の一覧と1本の中身を並べて出す（lib）。vw＝今の画面、rk＝読み込み中に別の画面へ移ったら中身を出さないための番号 */
 const wide=matchMedia('(min-width:900px)');let vw='',rk=0;const isL=v=>v==='hist'||v==='rev';
@@ -599,7 +626,7 @@ const show=v=>{const two=wide.matches&&isL(v),stay=two&&isL(vw);vw=v;if(!isL(v))
   $('lib').hidden=!isL(v);$('hist').hidden=!(v==='hist'||two);$('rev').hidden=!(v==='rev'||(two&&sets.length));if(!stay)scrollTo(0,0);$('tabs').hidden=v==='run';$('sky').className=v==='run'?$('hd').className:'';
   for(const[b,...n]of[['tohome','home'],['tohist','hist','rev'],['toedit','edit']])n.includes(v)?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
   if(v==='home')home();if(v==='hist'){picks=null;$('bkask').replaceChildren();hist();const s=two&&(sets.includes(S)?S:[...sets].sort((a,b)=>b.at-a.at)[0]);if(s)review(s)}if(v==='rev'&&two){if(!stay)picks=null;hist()}};navigator.storage?.persist?.();
-const home=()=>{auto=true;setDay();$('expbox').replaceChildren(expS(xp,x=>{xp=x;cnt()}));$('cmpf').hidden=!cmpS($('cmp0'),null,$('cmp0').value)};
+const home=()=>{auto=true;setDay();$('expbox').replaceChildren(expS(xp,(x,t)=>{xp=x;if(!t)savX();cnt()}));$('cmpf').hidden=!cmpS($('cmp0'),null,$('cmp0').value)};
 const hist=()=>{const L=[...sets].sort((a,b)=>b.at-a.at),D=[...new Set(L.map(s=>dayOf(s)+J+(s.exp||'')))].sort((a,b)=>a.slice(0,10)<b.slice(0,10)?1:a.slice(0,10)>b.slice(0,10)?-1:0),wd=d=>new Date(d+'T12:00').toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
   const row=s=>{const E=s.es.filter(e=>!e.m),W=[...new Set(E.flatMap(e=>e.w.map(w=>w.at(-1))))],c=new Date(s.at).toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'});
     return el('button',{class:'hr',...(picks?{role:'checkbox','aria-checked':picks.has(s)}:wide.matches&&s===S?{'aria-current':'true'}:{}),onclick:()=>{if(!picks)return review(s);picks.has(s)?picks.delete(s):picks.add(s);hist()}},el('span',{class:'no'},s.nth+'本目'),el('span',{},
@@ -631,7 +658,7 @@ const cmpS=(s,me,v)=>{const L=cmpL(me);s.replaceChildren(el('option',{value:''},
 const lane=()=>{const E=cmpE();$('lane').hidden=!E.length;$('lane').replaceChildren(...E.map(x=>el('i',{style:`left:${x.a/264e2}%`})))};
 $('cmp1').onchange=()=>{S.cmp=$('cmp1').value;save();lane()};
 $('lane').onclick=e=>{const b=$('lane').getBoundingClientRect(),t=(e.clientX-b.left)/b.width*264e4,x=cmpE().sort((p,q)=>Math.abs(p.a-t)-Math.abs(q.a-t))[0];if(x)toast(`比較　${mmss(x.a)}　${name(x.e)}${x.e.s?'　強さ '+x.e.s:''}`)};
-const begins=async()=>{fresh();S={id:'s'+Date.now(),at:Date.now(),sample:$('sample').value.trim(),day:mday,nth,t0:null,es:[],recs:[]};setX(S,xp);if($('cmp0').value)S.cmp=$('cmp0').value;sets.push(S);$('sample').value='';sel=now=null;fix=false;run();save();$('fine').hidden=true;$('micmsg').textContent='マイクを準備しています';ask();await startRec()};
+const begins=async()=>{fresh();S={id:'s'+Date.now(),at:Date.now(),sample:$('sample').value.trim(),day:mday,nth,t0:null,es:[],recs:[]};setX(S,xp);if($('cmp0').value)S.cmp=$('cmp0').value;sets.push(S);$('sample').value='';sel=now=null;fix=false;run();save();$('fine').hidden=true;$('micmsg').textContent='マイクを準備しています';ask();await ready()};
 $('go').onclick=()=>begins();
 
 /* 嗅ぐ */
@@ -655,7 +682,7 @@ const resume=e=>{pick(e);fix=e!==now||S.done;again=true;md='選択中';
   else if(e.q){draft=e.w.at(-1);let n=e.m?M:T;path=e.m?[M]:[];for(const x of draft){n=n.c.find(y=>y.n===x);if(!n)break;path.push(n)}if(!n||!n.c.length){path=[];draft=null}}
   delete e.q;chg()};
 const fin=e=>{const o=sw;sw=null;if(o&&e.w.length>o.n)e.w.splice(e.w.indexOf(o.w),1);if(o){save();if(S.done){md='';all()}}if((e.m||again)&&!S.done)rest()};
-const start=()=>{if(S.done){toast('直す記録を左から選んでください。');return null}hold();done();const e={id:'e'+Date.now()+Math.random().toString(36).slice(2,5),ts:Date.now(),w:[],s:0,ink:''};S.es.push(e);sel=now=e;fix=false;touch();all();save();return e};
+const start=()=>{if(S.done){toast('直す記録を左から選んでください。');return null}hold();done();const e={id:'e'+Date.now()+Math.random().toString(36).slice(2,5),ts:Date.now(),w:[],s:0,ink:''};S.es.push(e);sel=now=e;fix=false;touch();all();save();if(pre())startRec();return e};
 const want=()=>sel&&(fix||!sel.w.length)?sel:start();
 const miss=()=>{const p=now,e=start();if(!e)return;now=p;e.m=true;fix=true;md='選択中';path=[M];chg()};
 $('miss').onclick=miss;
@@ -774,7 +801,7 @@ const tick=()=>{if($('run').hidden)return;const h=$('hd');let s='MS の時間を
   if(S.t0==null){$('clock').textContent='--:--';$('pos').hidden=true}else{const t=Date.now()-S.t0,m=t/6e4;$('clock').textContent=mmss(t);$('pos').hidden=false;$('pos').style.left=Math.min(100,Math.max(0,m/44*100))+'%';
     if(m<4)s='嗅ぎ始めるまで '+mmss(24e4-t+999);else if(m<35){s='嗅ぐ　残り '+mmss(21e5-t+999);sn=true}else if(m<44)s='嗅ぎ終わり。休む';else s='MS の測定が終わる時間'}
   $('state').textContent=s;h.className=$('sky').className=sn?'now':'';$('dclk').textContent=$('clock').textContent;
-  const on=recOK(),wt=begin||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'off';$('rect').textContent=S.done?'':on?'録音中 '+mmss(Date.now()-recAt):wt?'マイクを確認中':bytes&&!heard&&mr?.state==='recording'?(ac?.state==='running'?'音が入っていません':'録音中（音は未確認）'):'録音していません';$('recb').hidden=S.done||on||wt;
+  const on=recOK(),w0=pre()&&!S.recs.length&&!!stream,wt=begin||!!micp||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'off';$('rect').textContent=S.done?'':w0&&!begin?'録音は待機中':on?'録音中 '+mmss(Date.now()-recAt):wt?'マイクを確認中':bytes&&!heard&&mr?.state==='recording'?(ac?.state==='running'?'音が入っていません':'録音中（音は未確認）'):'録音していません';$('recb').hidden=S.done||on||wt||w0;
   if(S.done||document.activeElement?.id==='ownw')return;const q=Date.now()-idle;if(draft&&q>10000){hold();if(fix)rest();else{done();cur()}}else if(fix&&q>20000)rest();else if(!fix&&sel&&q>15000){now=null;rest()}};
 setInterval(tick,200);
 const buf=new Float32Array(512);
@@ -782,7 +809,7 @@ setInterval(()=>{let v=0;if(an){an.getFloatTimeDomainData(buf);for(const x of bu
     if(mr?.state==='recording'&&ac.state==='running'&&!document.hidden){if(v>1e-6){zero=fixn=0;mr.got=true;okd.add(nowId());if(!heard){heard=true;recAt=recAt||Date.now();$('micmsg').textContent='声が入ると、上のバーが動きます。'}}else{mr.none=true;if(++zero===25)silent()}}}
   $('lv0').style.width=$('lv1').style.width=Math.min(100,Math.sqrt(v)*130)+'%'},120);
 $('msel').onchange=async()=>{const id=$('msel').value;mine=true;tried.clear();try{localStorage.setItem('sniff-mic',id)}catch{}$('micmsg').textContent='マイクを替えています';await swap(id)};
-const setT=t=>{S.t0=t;save();cur();log();marks();tick()};
+const setT=t=>{S.t0=t;if(!S.done&&mr?.state!=='recording')startRec();save();cur();log();marks();tick()};
 const ask=()=>{$('fine').hidden=S.t0==null;$('dlg').showModal()};
 $('clock').onclick=$('sync').onclick=()=>ask();
 $('zero').onclick=()=>{const p=S.t0;setT(Date.now());$('dlg').close();toast('0分0秒に合わせました。',p==null?null:['元に戻す',()=>setT(p)])};
@@ -817,7 +844,7 @@ const backup=async(L,name,then)=>{if(busy)return;busy=true;toast('ファイル�
   try{const F=[],files={},C=JSON.parse(JSON.stringify(L)),used=new Set();let lost=0;
     for(const s of C){let d=fn(s),k=2;while(used.has(d))d=fn(s)+'_'+k++;used.add(d);for(const[i,c]of s.recs.entries()){const b=await blobOf(c);if(!b){lost++;continue}const p=`${d}/録音${s.recs.length>1?i+1:''}.${ext(c)}`;files[c.id]=p;F.push([p,b])}}
     const g=C.map(sig);C.forEach((s,i)=>s.bak=g[i]);
-    F.unshift(['データ.json',new Blob([JSON.stringify({app:'nioi-kagi',v:1,at:Date.now(),sets:C,words:T,files})],{type:'application/json'})]);
+    F.unshift(['データ.json',new Blob([JSON.stringify({app:'nioi-kagi',v:1,at:Date.now(),sets:C,words:T,plan,files})],{type:'application/json'})]);
     const z=await zip(F);$('toast').hidden=true;
     await file(name+'.zip',z,()=>{L.forEach((s,i)=>{s.bak=g[i];putS(s).catch(()=>{})});toast(lost?`保存しました。ただし、録音${lost}本はこの端末に残っていないので入っていません。`:'保存しました。');then?.()})}
   catch(e){toast(`保存できませんでした。（${e.name}）`)}finally{busy=false}};
@@ -832,6 +859,7 @@ const restore=async f=>{if(busy)return;busy=true;$('bkask').replaceChildren();to
     const ask=(t,y,go)=>{const b=el('div',{class:'need'},el('span',{},t),el('div',{class:'row',style:'flex-wrap:nowrap'},el('button',{onclick:()=>b.remove()},'そのまま'),el('button',{onclick:async()=>{try{await go();b.remove();hist();toast('置き換えました。')}catch(e){toast(`置き換えられませんでした。（${e.name}）`)}}},y)));$('bkask').append(b)};
     if(diff.length)ask(`この端末の記録と中身が違うものが${diff.length}本あります（${diff.map(([m])=>title(m).replace(/　/g,' ')).join('、')}）。今は端末の記録を残しています。`,'置き換え',async()=>{for(const[m,s]of diff){s.done=true;s.bak=sig(s);await putS(s);sets[sets.indexOf(m)]=s}});
     if(okT(D.words)&&D.words.c.length&&JSON.stringify(D.words)!==JSON.stringify(T)){const go=()=>{T=D.words;saveT()};localStorage.getItem('sniff-words')?ask('匂いの言葉の選択肢が、この端末と違います。今は端末の選択肢を残しています。','置き換え',go):go()}
+    if(D.plan&&typeof D.plan==='object'){let c=0;for(const[k,v]of Object.entries(D.plan))if(/^[xd]:/.test(k)&&!plan[k]&&v&&typeof v==='object'){plan[k]=Object.fromEntries(Object.entries(v).filter(([n,x])=>+n>0&&typeof x==='string'));c++}if(c)savP()}
     hist();toast([add?`${add}本読み込みました。`:'新しく足す記録はありませんでした。',same?`${same}本はもう入っていました。`:'',lost?`録音${lost}本はファイルに入っていませんでした。`:''].join(''))}
   catch(e){hist();toast(e.message==='crc'?'ファイルの一部が壊れていて、読み込めませんでした。':`途中で読み込めなくなりました。空き容量を確かめて、もう一度試してください。（${e.name}）`)}finally{busy=false}};
 $('bkall').onclick=()=>backup([...sets],`匂い嗅ぎ_まとめ_${iso(Date.now())}`,()=>{if(!$('hist').hidden)hist()});
@@ -881,7 +909,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
 (async()=>{
   let o={};try{o=JSON.parse(localStorage.getItem('sniff'))||{}}catch{}
   idb=await openDB();try{sets=await tx('sets','readonly',s=>s.getAll())||[]}catch{}
-  gone=sets.filter(s=>s.del);sets=sets.filter(s=>!s.del);purge();xp=[...sets].sort((a,b)=>a.at-b.at).at(-1)?.exp||'';home();const l=o.live&&sets.find(s=>s.id===o.live);
+  gone=sets.filter(s=>s.del);sets=sets.filter(s=>!s.del);purge();xp=[...sets].sort((a,b)=>a.at-b.at).at(-1)?.exp||'';try{xp=localStorage.getItem('sniff-xp')??xp}catch{}home();const l=o.live&&sets.find(s=>s.id===o.live);
   if(l&&!l.done){S=l;sel=now=null;run();toast('途中の記録に戻りました。続きを録音するには「録音」を押してください。',['録音',startRec])}
 })();
 }
