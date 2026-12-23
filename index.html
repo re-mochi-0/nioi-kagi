@@ -81,8 +81,8 @@ main{display:grid;grid-template-columns:372px minmax(0,1fr);min-height:0}
 .e[aria-current=true]{background:var(--soft)}
 .e b{font-variant-numeric:tabular-nums}.e em{font-style:normal;font-weight:700;text-align:center}
 :is(#right,#eright){display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;min-height:0;padding:6px 18px 14px 10px}#right{grid-template-rows:auto auto auto minmax(0,1fr) auto}
-/* 検索。文字を入れた時だけ「追加」を出す */
-#find{display:flex;gap:8px}#find input{flex:1;min-width:0}#find button{flex:none}#find:has(#ownw:placeholder-shown) #ownb{display:none}
+/* 検索と、選択肢にない言葉 */
+#find{display:flex;gap:8px}#find input{flex:1;min-width:0}#find button{flex:none}#ownb{font-weight:700}#ownb::before{content:'＋';margin-right:5px}
 :is(#ownw,#eq){padding-left:44px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377777c' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 12px 50%/22px no-repeat}
 :is(#fav,#efav){display:flex;flex-wrap:wrap;gap:6px;align-items:center}:is(#fav,#efav) b{font-size:14px;margin-right:4px}:is(#fav,#efav) button{font-weight:700;padding:0 13px}
 :is(#crumb,#ecrumb){display:flex;align-items:center;gap:12px;min-height:44px;font-size:20px;font-weight:700}:is(#crumb,#ecrumb) span{flex:1}:is(#crumb,#ecrumb) button{font-size:16px}
@@ -269,6 +269,14 @@ html{height:100%;overflow:hidden}body{position:fixed;inset:0;min-height:0;displa
 @media(min-width:641px){#run{overflow:hidden}#eleft{max-height:calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 @media(min-width:900px){#lib:not([hidden]){overflow:hidden}#eleft{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 @media(max-width:640px){#run{display:block;scroll-padding-bottom:170px}}
+#wdlg{width:min(620px,94vw)}.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button{font-weight:700;padding:0 14px;box-shadow:none;background:var(--soft)}.cats button[style*='--c']{background:color-mix(in srgb,var(--c) 20%,var(--bg))}.cats button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+.none button{margin-top:10px;font-weight:700;display:block}
+/* 確定 */
+#str{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) auto}#str .ok,#str.ask .ok{background:var(--ink);color:var(--on);font-size:18px;padding:0 22px;box-shadow:none}#str .ok:disabled{opacity:.18}
+.okc:not(.show){display:none}.kb .okc{display:block}
+@media(max-width:1000px){#str .ok{padding:0 14px;font-size:17px}#str{gap:8px}#str .bt{gap:6px}}
+@media(max-width:640px){#str{grid-template-columns:minmax(0,1fr) auto}#str .bt{grid-column:1/-1;grid-row:2}#str .ok{min-height:40px}}
+@media(hover:hover) and (pointer:fine){#str .ok{font-size:14px;padding:0 18px}#str{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}}
 </style>
 </head>
 <body>
@@ -309,7 +317,7 @@ html{height:100%;overflow:hidden}body{position:fixed;inset:0;min-height:0;displa
       <div id="log"></div>
       <div id="foot"><button id="miss">押し間違い</button><button id="memo">メモ</button></div>
     </div>
-    <div id="right"><div id="find"><input id="ownw" type="search" enterkeyhint="done" autocomplete="off" aria-label="言葉を探す・入れる" placeholder="言葉を探す・入れる"><button id="ownb">追加</button></div><div id="fav"></div><div id="str" role="group" aria-label="強さ"></div><div id="crumb"></div><div id="opts"></div><div id="own"><div id="padw"><canvas id="pad" aria-label="自由記述の手書き"></canvas><span id="hint"></span><button id="padx" class="del">消去</button></div></div></div>
+    <div id="right"><div id="find"><input id="ownw" type="search" enterkeyhint="done" autocomplete="off" aria-label="言葉を探す" placeholder="言葉を探す"><button id="ownb">新しい言葉</button></div><div id="fav"></div><div id="str" role="group" aria-label="強さ"></div><div id="crumb"></div><div id="opts"></div><div id="own"><div id="padw"><canvas id="pad" aria-label="自由記述の手書き"></canvas><span id="hint"></span><button id="padx" class="del">消去</button></div></div></div>
   </main>
 </div>
 
@@ -330,6 +338,11 @@ html{height:100%;overflow:hidden}body{position:fixed;inset:0;min-height:0;displa
 <dialog id="odlg"><div><div><h2>測る順番</h2><div class="sub" id="oq"></div></div>
   <div id="obox"><div id="ono" aria-hidden="true"></div><textarea id="otext" rows="6" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="試料の名前を1行に1つ"></textarea></div>
   <button id="ook" class="main big">決定</button><button id="ox">閉じる</button></div></dialog>
+<dialog id="wdlg"><div><h2>新しい言葉</h2>
+  <div class="addr"><input id="wt" class="big" autocomplete="off" enterkeyhint="done" aria-label="新しい言葉" placeholder="例　ふがし"><button id="wok" class="main">決定</button></div>
+  <div class="f"><b>入れる分類</b><div class="cats" id="wc1"></div></div>
+  <div class="f" id="wf2"><b id="wl2"></b><div class="cats" id="wc2"></div></div>
+  <div class="sub" id="wmsg"></div><button id="wx">閉じる</button></div></dialog>
 <dialog id="mdlg"><div>
   <div><h2>測定のメモ</h2><div class="sub">時間は付きません。測定1本につき1つ、いつでも書き足せます。</div></div>
   <textarea id="mtext" rows="4" aria-label="測定のメモ" placeholder="文字で書く"></textarea>
@@ -689,7 +702,9 @@ const resume=e=>{pick(e);fix=e!==now||S.done;again=true;md='選択中';
   else if(e.q){draft=e.w.at(-1);let n=e.m?M:T;path=e.m?[M]:[];for(const x of draft){n=n.c.find(y=>y.n===x);if(!n)break;path.push(n)}if(!n||!n.c.length){path=[];draft=null}}
   delete e.q;chg()};
 const fin=e=>{const o=sw;sw=null;if(o&&e.w.length>o.n)e.w.splice(e.w.indexOf(o.w),1);if(o){save();if(S.done){md='';all()}}if((e.m||again)&&!S.done)rest()};
-const start=()=>{if(S.done){toast('直す記録を左から選んでください。');return null}hold();done();const e={id:'e'+Date.now()+Math.random().toString(36).slice(2,5),ts:Date.now(),w:[],s:0,ink:''};S.es.push(e);sel=now=e;fix=false;touch();all();save();if(pre())startRec();return e};
+/* 確定：今の匂いの入力を終えて、一覧へ送る。選んでいる途中なら、そこまでの言葉で決める。待たずに終えられるように、強さの欄にいつも置く */
+const commit=()=>{const e=sel,p=path.length;if(!e||S.done)return;$('ownw').blur();done();if(e===now)now=null;if(rt!==e)rt=null;if(p)fin(e);rest();save()};
+const start=()=>{if(S.done){toast('直す記録を左から選んでください。');return null}hold();done();rt=null;const e={id:'e'+Date.now()+Math.random().toString(36).slice(2,5),ts:Date.now(),w:[],s:0,ink:''};S.es.push(e);sel=now=e;fix=false;touch();all();save();if(pre())startRec();return e};
 const want=()=>sel&&(fix||!sel.w.length)?sel:start();
 const miss=()=>{const p=now,e=start();if(!e)return;now=p;e.m=true;fix=true;md='選択中';path=[M];chg()};
 $('miss').onclick=miss;
@@ -699,13 +714,22 @@ const chg=()=>{touch();all();save()};
 const tap=n=>{const e=draft?sel:want();if(!e)return;if(draft)draft.push(n.n);else e.w.push(draft=[n.n]);path.push(n);if(!n.c.length)done();chg();if(!n.c.length)fin(e)};
 const back=()=>{if(!draft){done();return chg()}path.pop();draft.pop();if(!draft.length){sel.w.splice(sel.w.indexOf(draft),1);draft=null}chg()};
 const quick=p=>{const e=path.length&&!S.done?start():want();if(!e)return;e.w.push([...p]);done();chg();fin(e)};
-const free=()=>{const v=$('ownw').value.trim();if(!v)return;const ex=!draft&&!path.length&&seek(v).find(h=>h.x.n===v&&!h.x.c.length);if(ex)return found(ex);const par=path.at(-1)||T,e=wantq();if(!e)return;$('ownw').value='';$('ownw').blur();if(draft)draft.push(v);else e.w.push([v]);done();chg();
-  const par0=e.m;fin(e);if(par0)return;
-  if(!par.c.some(x=>x.n===v))toast(`「${v}」を${par===T?'最初の画面':'「'+par.n+'」'}の選択肢に加えますか`,['追加',()=>{par.c.push({n:v,d:'',f:'',c:[]});saveT();panel()}])};
+/* 検索欄で Enter：同じ名前の言葉があればそれを選び、なければ新しい言葉として入れる画面を出す */
+const free=()=>{const v=$('ownw').value.trim();if(!v)return;const ex=!draft&&!path.length&&seek(v).find(h=>h.x.n===v&&!h.x.c.length);ex?found(ex):neww(v)};
+/* 選択肢にない言葉。どの分類に入れるかを選ぶと、記録と一緒に選択肢にも足す。匂った時刻は、打ち始めか、この画面を開いた時 */
+let wC=[];const neww=v=>{if(S.done&&!sel)return void start();qt=qt||Date.now();touch();wC=path[0]===M?[]:path.slice();$('wt').value=v||'';$('ownw').blur();wdraw();$('wdlg').showModal();$('wt').focus()};
+const wdraw=()=>{const miss=path[0]===M||!!sel?.m,b=(n,on,go,c)=>el('button',{'aria-pressed':on,style:c||'',onclick:()=>{go();wdraw()}},n),G=wC[0]?.c.filter(x=>x.c.length)||[];$('wc1').parentElement.hidden=miss;
+  $('wc1').replaceChildren(...T.c.map(x=>b(x.n,wC[0]===x,()=>{wC=[x]},cv1(x.n))),b('分類なし',!wC.length,()=>{wC=[]}));
+  $('wf2').hidden=miss||!G.length;if(G.length){$('wl2').textContent=`「${wC[0].n}」のどこに`;$('wc2').replaceChildren(b('そのまま',wC.length===1,()=>{wC=[wC[0]]},cv1(wC[0].n)),...G.map(x=>b(x.n,wC[1]===x,()=>{wC=[wC[0],x]},cv1(wC[0].n))))}
+  $('wmsg').textContent=miss?'':wC.length?`次からは、「${wC.map(x=>x.n).join(' › ')}」の中に出ます。`:'今回だけ記録します。分類を選ぶと、次から選択肢に出ます。'};
+const wadd=()=>{const v=$('wt').value.replace(/\s+/g,' ').trim();if(!v)return $('wt').focus();const C=wC,e=wantq();$('wdlg').close();if(!e)return;$('ownw').value='';
+  if(e.m){if(draft)draft.push(v);else e.w.push([v])}else{if(draft)e.w.splice(e.w.indexOf(draft),1);draft=null;path=[];e.w.push([...C.map(x=>x.n),v]);const p=C.at(-1);if(p&&!p.c.some(x=>x.n===v)){p.c.push({n:v,d:'',f:'',c:[]});saveT()}}
+  done();chg();fin(e)};
+$('wok').onclick=wadd;$('wt').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('wt').blur()}};$('wx').onclick=()=>$('wdlg').close();$('wdlg').onclose=()=>{touch();if(!$('ownw').value.trim())qt=0};
 /* 言葉の検索。ひらがな・カタカナは区別せず、漢字は読みでも、説明の言葉でも引ける。名前が頭から合うものを先に出す */
 const YM=new Map('甘い あまい/お菓子 おかし/砂糖 さとう/果物 くだもの フルーツ/熟した果物 じゅくしたくだもの/桃 もも/梨 なし/飲み物 のみもの/紅茶 こうちゃ/麦芽飲料 ばくがいんりょう/栄養ドリンク えいようどりんく/酸っぱい すっぱい/酢 す おす/柑橘 かんきつ/みかんの皮 みかんのかわ/酒 さけ/日本酒 にほんしゅ/発酵食品 はっこうしょくひん/香ばしい こうばしい/コーヒー豆 こーひーまめ/焦げ こげ/焼きたてのパン やきたてのぱん/お茶 おちゃ/ほうじ茶 ほうじちゃ/緑茶 りょくちゃ/ウーロン茶 うーろんちゃ/焼いた肉 やいたにく/焼き魚 やきざかな/だし・魚 だしさかな/かつお節 かつおぶし/煮干し にぼし/海藻 かいそう/昆布 こんぶ/昆布の佃煮 こんぶのつくだに/海苔 のり/魚 さかな/干物 ひもの/血合い ちあい/生魚 なまざかな/青くさい あおくさい/草・葉 くさは/青草 あおくさ/葉っぱ はっぱ/干し草 ほしくさ/畳 たたみ/野菜 やさい/豆 まめ/ねぎ類 ねぎるい/玉ねぎ たまねぎ/生のきのこ なまのきのこ/花・爽やか はなさわやか/花 はな/木 き/松 まつ/石けん せっけん/香水 こうすい/油・乳 あぶらちち/牛乳 ぎゅうにゅう/生クリーム なまくりーむ/揚げ油 あげあぶら/古い油 ふるいあぶら/肉の脂身 にくのあぶらみ/肉・香辛料 にくこうしんりょう/肉 にく/ゆでた肉 ゆでたにく/臭い くさい/硫黄 いおう/生臭い なまぐさい/腐敗・発酵 ふはいはっこう/生ごみ なまごみ/納豆 なっとう/体・動物 からだどうぶつ/汗 あせ/加齢臭 かれいしゅう/獣 けもの/家畜小屋 かちくごや/革 かわ/古い物・湿気 ふるいものしっけ/土 つち/段ボール だんぼーる/冷蔵庫 れいぞうこ/刺激臭 しげきしゅう/煙・薬品 けむりやくひん/煙 けむり/薬・消毒 くすりしょうどく/飲み薬 のみぐすり/消毒液 しょうどくえき/防虫剤 ぼうちゅうざい/溶剤・燃料 ようざいねんりょう/接着剤 せっちゃくざい/灯油 とうゆ/樹脂 じゅし/金属 きんぞく/苦い にがい'.split('/').map(x=>[x.split(' ')[0],x.split(' ').slice(1)])),kana=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・、]/g,'');
 const seek=v=>{const q=kana(v),o=[];if(!q)return o;const go=(n,ns)=>n.c.forEach(x=>{const m=[...ns,x],a=[x.n,...(YM.get(x.n)||[])].map(kana),s=a.includes(q)?0:a.some(k=>k.startsWith(q))?1:a.some(k=>k.includes(q))?2:kana(x.d||'').includes(q)?3:9;if(s<9)o.push({s,x,ns:m,p:m.map(y=>y.n)});go(x,m)});go(T,[]);const f=q.length<2&&o.some(h=>h.s<2)?o.filter(h=>h.s<2):o;return f.sort((a,b)=>a.s-b.s||a.p.length-b.p.length).slice(0,24)};
-const hits=(L,v,go,add)=>L.length?L.map(h=>el('button',{class:'w hit',style:cv1(h.p[0]),onclick:()=>go(h)},el('b',{},h.x.n,h.x.c.length?el('i',{},'›'):null),el('span',{},h.p.length>1?h.p.slice(0,-1).join(' › '):h.x.d||'　'))):[el('div',{class:'sub none'},`「${v}」に合う言葉はありません。${add}`)];
+const hits=(L,v,go,add)=>L.length?L.map(h=>el('button',{class:'w hit',style:cv1(h.p[0]),onclick:()=>go(h)},el('b',{},h.x.n,h.x.c.length?el('i',{},'›'):null),el('span',{},h.p.length>1?h.p.slice(0,-1).join(' › '):h.x.d||'　'))):[el('div',{class:'sub none'},`「${v}」に合う言葉はありません。`,typeof add==='string'?add:el('button',{onclick:()=>add(v)},`「${v}」を新しい言葉として入れる`))];
 /* 打ち始めた時刻（qt）を、匂った時刻にする */
 let qt=0;const wantq=()=>{const n=S.es.length,t=qt,e=draft?sel:want();if(e&&S.es.length>n&&t)e.ts=t;qt=0;return e},qv=()=>path[0]===M?'':$('ownw').value.trim();
 const found=h=>{const e=wantq();if(!e)return;if(draft)e.w.splice(e.w.indexOf(draft),1);draft=null;path=[];e.w.push([...h.p]);const d=e.w.at(-1);$('ownw').value='';$('ownw').blur();
@@ -723,12 +747,12 @@ const card=e=>{const on=!fix&&!S.done;return el('div',{class:'now1'+(e===sel&&ki
         el('button',{class:'x','aria-label':w.join(J)+'を外す',onclick:()=>{if(w===draft)done();e.w.splice(e.w.indexOf(w),1);sw=null;delete e.q;sel=e;chg()}},'×'))):[el('span',{class:'n'},e.m?'装置の押し間違い':e.ink?'手書き':'右から選ぶ')]),
       e.w.length&&!e.m&&!draft?el('button',{class:'plus',onclick:()=>more(e)},'追加'):null))};
 const cur=()=>{ink();$('next').hidden=S.done||!sel;const L=sel?[sel]:[];
-  $('cur').replaceChildren(...(L.length?L.map(card):[el('div',{class:'now1'},el('div',{class:'sub'},S.done?'直す記録を下から選ぶ。':'匂ったら、右の分類を押すか、右下に手書きする。その瞬間の時間が残る。次に匂ったら、また分類を押す。'))]))};
+  $('cur').replaceChildren(...(L.length?L.map(card):[el('div',{class:'now1'},el('div',{class:'sub'},S.done?'直す記録を下から選ぶ。':'匂ったら、右の分類を押すか、右下に手書きする。その瞬間の時間が残る。強さを付けたら「確定」。'))]))};
 /* 強さを付ける相手：今の匂い。なければ、まだ付いていない一番新しい匂い。付けた直後の1.5秒は、結果が見えるようにそのまま出す */
 let rt=null,rts=0;const noS=e=>!e.m&&!e.s,tgt=()=>sel?(sel.m?null:sel):S.done?null:rt&&S.es.includes(rt)&&Date.now()-rts<1500?rt:S.es.filter(noS).at(-1)||null;
 const str=()=>{const e=tgt(),b=$('str');b.className=e&&!e.s?'ask':'';
   b.replaceChildren(el('div',{class:'lb'},el('b',{},e&&!e.s?'強さは？':'強さ'),el('span',{class:'sub'},e?`${tm(e)}　${word(e)}`.trim():'匂いを選ぶと押せます')),
-    el('div',{class:'bt'},...[1,2,3].map(n=>{const x=el('button',{'aria-pressed':!!e&&e.s===n,style:'--k:'+n,onclick:()=>{if(rt===e&&Date.now()-rts<500)return;rt=e;rts=Date.now();e.s=e.s===n?0:n;if(sel===e)touch();else setTimeout(()=>{if(!$('run').hidden)str()},1550);str();log();save()}},String(n),el('small',{},S1[n]));x.disabled=!e;return x})))};
+    el('div',{class:'bt'},...[1,2,3].map(n=>{const x=el('button',{'aria-pressed':!!e&&e.s===n,style:'--k:'+n,onclick:()=>{if(rt===e&&Date.now()-rts<500)return;rt=e;rts=Date.now();e.s=e.s===n?0:n;if(sel===e)touch();else setTimeout(()=>{if(!$('run').hidden)str()},1550);str();log();save()}},String(n),el('small',{},S1[n]));x.disabled=!e;return x})),(()=>{const k=el('button',{class:'main ok',onclick:commit},'確定');k.disabled=!sel;k.hidden=S.done;return k})())};
 const log=()=>{$('log').replaceChildren(...[...S.es].reverse().filter(e=>e!==sel||S.done).map(e=>el('button',{class:'e','aria-current':fix&&e===sel,style:cv1(e.w[0]?.[0]),onclick:()=>open(e)&&!S.done?resume(e):pick(e)},el('b',{},span(e)),el('span',{class:'dotc'},name(e)+(e.q?'（途中）':'')),e.s?el('em',{},'強さ '+e.s):noS(e)?el('span',{class:'ns'},'強さなし'):'')))};
 
 /* 自由記述の手書き。線は「x,y x,y;…」の文字で持つ（横780を基準にした座標） */
@@ -765,14 +789,14 @@ const panel=()=>{const n=path.at(-1)||T;
   const wait=S.done||fix||path.length?null:S.es.filter(e=>open(e)&&(e!==sel||e.q)).at(-1);
   $('crumb').replaceChildren(...[path.length?el('button',{class:'bk',onclick:back},'戻る'):null,tag,
     el('span',{},(k==='新規'?'':sel?tm(sel)+'　':'')+(path.length?(sw?sw.w.at(-1)+' → ':'')+path.map(x=>x.n).join(' › '):k==='新規'?'どんな匂い':k==='変更'&&sw?sw.w.at(-1)+' → ？':k==='追加'?'もう1つの言葉':'どんな匂い')),
-    path.length?el('button',{class:'main',onclick:()=>{const e=sel;done();chg();if(e)fin(e)}},'決定'):null,
+    path.length?el('button',{class:'main okc'+(S.done?' show':''),onclick:()=>{const e=sel;done();chg();if(e)fin(e)}},'決定'):null,
     quit?el('button',{class:'del',onclick:()=>{if(S.done){hold();all()}else rest()}},'中止'):null,
     wait?el('button',{class:'hold',onclick:()=>resume(wait)},`続き　${tm(wait)} ${word(wait)}`.trim()):null].filter(Boolean));
   $('crumb').className=path.length?'':'top0';
-  const q=qv();if(q)$('opts').replaceChildren(...hits(seek(q),q,found,'「追加」で、書いたまま記録できます。'));
+  const q=qv();if(q)$('opts').replaceChildren(...hits(seek(q),q,found,neww));
   else $('opts').replaceChildren(...n.c.map(x=>el('button',{class:'w',style:cv1((path[0]||x).n),onclick:()=>tap(x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d))),...(!path.length&&!S.done&&!(sel&&!sel.w.length)&&!fix?[el('button',{class:'w',onclick:()=>start()},el('b',{},'わからない'),el('span',{},'時間だけ先に残す'))]:[]));
-  str();$('opts').scrollTop=0;$('ownw').placeholder='言葉を探す・入れる';hint()};
-$('ownb').onclick=free;$('ownw').onfocus=()=>touch();$('ownw').oninput=()=>{touch();if(!$('ownw').value.trim())qt=0;else qt=qt||Date.now();panel()};$('ownw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)free()};
+  str();$('opts').scrollTop=0;hint()};
+$('ownb').onclick=()=>neww($('ownw').value.trim());$('ownw').onfocus=()=>touch();$('ownw').oninput=()=>{touch();if(!$('ownw').value.trim())qt=0;else qt=qt||Date.now();panel()};$('ownw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)free()};
 /* 選択肢を編集する */
 /* 測定中と同じ動き：分類を押すと中が開く。左の札は、開いた分類か、選んだ言葉（X）を直す所。P＝開いている道 */
 let redraw=null;$('eq').oninput=()=>redraw?.();$('eq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('eq').blur()};
@@ -809,7 +833,7 @@ const tick=()=>{if($('run').hidden)return;const h=$('hd');let s='MS の時間を
     if(m<4)s='嗅ぎ始めるまで '+mmss(24e4-t+999);else if(m<35){s='嗅ぐ　残り '+mmss(21e5-t+999);sn=true}else if(m<44)s='嗅ぎ終わり。休む';else s='MS の測定が終わる時間'}
   $('state').textContent=s;h.className=$('sky').className=sn?'now':'';$('dclk').textContent=$('clock').textContent;
   const on=recOK(),w0=pre()&&!S.recs.length&&!!stream,wt=begin||!!micp||(mr?.state==='recording'&&Date.now()-recAt<6000);$('recs').className=on?'on':'off';$('rect').textContent=S.done?'':w0&&!begin?'録音は待機中':on?'録音中 '+mmss(Date.now()-recAt):wt?'マイクを確認中':bytes&&!heard&&mr?.state==='recording'?(ac?.state==='running'?'音が入っていません':'録音中（音は未確認）'):'録音していません';$('recb').hidden=S.done||on||wt||w0;
-  if(S.done||document.activeElement?.id==='ownw')return;const q=Date.now()-idle;if(draft&&q>10000){hold();if(fix)rest();else{done();cur()}}else if(fix&&q>20000)rest();else if(!fix&&sel&&q>15000){now=null;rest()}};
+  if(S.done||document.activeElement?.id==='ownw'||$('wdlg').open)return;const q=Date.now()-idle;if(draft&&q>10000){hold();if(fix)rest();else{done();cur()}}else if(fix&&q>20000)rest();else if(!fix&&sel&&q>15000){now=null;rest()}};
 setInterval(tick,200);
 const buf=new Float32Array(512);
 setInterval(()=>{let v=0;if(an){an.getFloatTimeDomainData(buf);for(const x of buf)v=Math.max(v,Math.abs(x));
