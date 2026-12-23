@@ -192,6 +192,24 @@ button.bad{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:70
 .now1 button[aria-pressed=true]{background:var(--ink);color:var(--on)}.now1 .f input{background:var(--bg)}
 @media(max-width:1000px){.wt .w{padding-right:38px}.wt .star,.wt .star[aria-pressed=true]{width:40px}.wt .w b{font-size:16px}.wt .w b i{margin-left:3px}}
 @media(max-width:640px){#eleft{order:0;background:var(--bg);z-index:2}}
+.flds{display:grid;gap:22px}.wh #what{flex:0 0 auto;max-width:65%}.wh #cmp1{flex:0 1 auto;min-width:70px}
+@media(min-width:641px){.flds{grid-template-columns:minmax(0,1fr) auto}.flds .step{grid-template-columns:64px 92px 64px}.flds>:last-child{grid-column:1/-1}}
+@media(min-width:641px) and (min-height:1000px){#pad{height:250px}}
+/* iPad。縦は下に薄いタブ、横（幅900以上）は左端にタブを置き、履歴は一覧と中身を並べる */
+@media(min-width:641px){:is(#opts,#eopts){grid-auto-rows:minmax(74px,124px)}#eopts{grid-auto-rows:minmax(84px,auto)}.page{max-width:none;padding-left:32px;padding-right:32px}}
+@media(min-width:641px) and (max-width:899px){#tabs{gap:8px}#tabs button{flex:1 1 0;grid-auto-flow:column;justify-content:center;align-items:center;gap:10px;min-height:48px;font-size:16px}
+  body:has(#tabs:not([hidden])){padding-bottom:calc(66px + env(safe-area-inset-bottom))}body:has(#tabs:not([hidden])) #toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media(min-width:900px){
+  #tabs{right:auto;top:0;width:calc(92px + env(safe-area-inset-left));flex-direction:column;justify-content:flex-start;gap:10px;padding:calc(24px + env(safe-area-inset-top)) 8px 12px calc(8px + env(safe-area-inset-left));border-top:0;border-right:1.5px solid var(--mid)}
+  #tabs button{flex:none;min-height:72px;align-content:center}#tabs svg{width:30px;height:30px}.kb #tabs{display:flex}
+  body:has(#tabs:not([hidden])){padding-left:calc(92px + env(safe-area-inset-left));padding-bottom:0}body:has(#tabs:not([hidden])) #toast{left:calc(50% + 46px);bottom:calc(24px + env(safe-area-inset-bottom))}
+  #home{grid-template-columns:1fr 1fr;gap:34px 32px;padding:32px 40px 40px}#home>h1,#home>.f:last-child,#home:has(#cmpf[hidden]) #smpf{grid-column:1/-1}#home>.f{align-content:start}#smpf,#cmpf{align-self:end}
+  #home :is(.big,.date,.step button){min-height:76px}#home #go{min-height:92px;font-size:24px}
+  #lib:not([hidden]){display:grid;grid-template-columns:clamp(330px,37%,460px) minmax(0,1fr);height:calc(100dvh - env(safe-area-inset-top))}
+  #lib .page{overflow-y:auto;overscroll-behavior:contain;margin:0;padding:28px 24px calc(32px + env(safe-area-inset-bottom));align-content:start}#hist{border-right:1.5px solid var(--mid)}#rev{padding-left:32px;padding-right:32px}#rev .bk{display:none}
+  .hr{padding:14px 10px}.hr[aria-current=true]{background:var(--soft);border-radius:12px}.hr[aria-current=true] .strip{background:var(--mid)}.hr[aria-current=true] .go1{color:var(--ink)}
+  #edit{max-width:none;padding:28px 22px 30px}#eleft{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -203,14 +221,15 @@ button.bad{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:70
   <div class="f"><b>測定した日と、<span id="nof"></span>何本目か</b>
     <div class="which"><label class="date"><span id="dlab"></span><input type="date" id="mday" aria-label="測定した日"></label>
       <div class="step"><button id="nd" aria-label="1つ減らす">−</button><b id="nth"></b><button id="nu" aria-label="1つ増やす">＋</button></div></div></div>
-  <div class="f"><label for="sample">試料の名前<span class="sub">　書かなくても始められます。後からでも入れられます。</span></label><input id="sample" class="big" autocomplete="off" placeholder="例　かつおだし"></div>
-  <div class="f" id="cmpf"><label for="cmp0">比べる測定<span class="sub">　選ぶと、前に匂いを感じた時間が、測定中の上の帯に並びます。</span></label><select id="cmp0" class="big"></select></div>
+  <div class="f" id="smpf"><label for="sample">試料の名前<span class="sub">　書かなくても始められます。後からでも入れられます。</span></label><input id="sample" class="big" autocomplete="off" placeholder="例　かつおだし"></div>
+  <div class="f" id="cmpf"><label for="cmp0">比べる測定<span class="sub">　前に匂った時間が、測定中の上の帯に並びます。</span></label><select id="cmp0" class="big"></select></div>
   <div class="f"><button class="main big" id="go">測定開始</button><div class="sub">押すと録音が始まり、次の画面で MS の時間を合わせます。MS がもう動いていても始められます。</div></div>
 </div>
-<div id="hist" class="page" hidden><div class="row" style="justify-content:space-between"><h1>履歴</h1><button id="hsel">選択</button></div>
+<div id="lib" hidden><div id="hist" class="page" hidden><div class="row" style="justify-content:space-between"><h1>履歴</h1><button id="hsel">選択</button></div>
   <div class="bkbox"><div class="row"><button id="bkall">まとめて保存</button><button id="bkin">読み込み</button></div><div class="sub" id="bkmsg"></div><div id="bkask"></div><input type="file" id="bkfile" aria-label="保存したファイル" hidden></div>
   <div id="hbar" hidden><b id="hcnt"></b><button id="hexp">実験</button><button id="hdel" class="bad">削除</button><button id="hoff">中止</button></div>
   <div id="sets"></div></div>
+<div id="rev" class="page" hidden></div></div>
 
 <div id="run" hidden>
   <header id="hd">
@@ -234,7 +253,6 @@ button.bad{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:70
   </main>
 </div>
 
-<div id="rev" class="page" hidden></div>
 <div id="edit" hidden><h1>匂いの言葉</h1><main><div id="eleft"></div><div id="eright"><input id="eq" type="search" enterkeyhint="search" autocomplete="off" aria-label="言葉を探す" placeholder="言葉を探す"><div id="efav"></div><div id="ecrumb"></div><div id="eopts"></div></div></main></div>
 
 <dialog id="dlg"><div>
@@ -530,13 +548,17 @@ $('mday').onchange=()=>{const n=nth;setDay($('mday').value);if(xp)setN(n);auto=m
 const fresh=()=>{if(auto&&mday!==iso(Date.now()))setDay()};document.addEventListener('visibilitychange',fresh);$('tohome').onclick=()=>show('home');$('tohist').onclick=()=>show('hist');
 const setN=n=>{nth=Math.max(1,n);$('nth').textContent=nth+'本目';$('nd').disabled=nth<2};$('nd').onclick=()=>{setN(nth-1)};$('nu').onclick=()=>{setN(nth+1)};
 const keep=()=>{try{localStorage.setItem('sniff',JSON.stringify({live:$('run').hidden?null:S?.id}))}catch{}};
-const show=v=>{$('toast').hidden=true;if(v!=='rev')quiet();for(const i of['home','hist','run','rev','edit'])$(i).hidden=i!==v;scrollTo(0,0);$('tabs').hidden=v==='run';$('sky').className=v==='run'?$('hd').className:'';
+/* 幅が広い時は、履歴の一覧と1本の中身を並べて出す（lib）。vw＝今の画面、rk＝読み込み中に別の画面へ移ったら中身を出さないための番号 */
+const wide=matchMedia('(min-width:900px)');let vw='',rk=0;const isL=v=>v==='hist'||v==='rev';
+wide.onchange=()=>{if(isL(vw))show(vw)};
+const show=v=>{const two=wide.matches&&isL(v),stay=two&&isL(vw);vw=v;if(!isL(v))rk++;if(!stay)$('toast').hidden=true;if(v!=='rev')quiet();for(const i of['home','run','edit'])$(i).hidden=i!==v;
+  $('lib').hidden=!isL(v);$('hist').hidden=!(v==='hist'||two);$('rev').hidden=!(v==='rev'||(two&&sets.length));if(!stay)scrollTo(0,0);$('tabs').hidden=v==='run';$('sky').className=v==='run'?$('hd').className:'';
   for(const[b,...n]of[['tohome','home'],['tohist','hist','rev'],['toedit','edit']])n.includes(v)?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
-  if(v==='home')home();if(v==='hist'){picks=null;$('bkask').replaceChildren();hist()}};navigator.storage?.persist?.();
+  if(v==='home')home();if(v==='hist'){picks=null;$('bkask').replaceChildren();hist();const s=two&&(sets.includes(S)?S:[...sets].sort((a,b)=>b.at-a.at)[0]);if(s)review(s)}if(v==='rev'&&two){if(!stay)picks=null;hist()}};navigator.storage?.persist?.();
 const home=()=>{auto=true;setDay();$('expbox').replaceChildren(expS(xp,x=>{xp=x;cnt()}));$('cmpf').hidden=!cmpS($('cmp0'),null,$('cmp0').value)};
 const hist=()=>{const L=[...sets].sort((a,b)=>b.at-a.at),D=[...new Set(L.map(s=>dayOf(s)+J+(s.exp||'')))].sort((a,b)=>a.slice(0,10)<b.slice(0,10)?1:a.slice(0,10)>b.slice(0,10)?-1:0),wd=d=>new Date(d+'T12:00').toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
   const row=s=>{const E=s.es.filter(e=>!e.m),W=[...new Set(E.flatMap(e=>e.w.map(w=>w.at(-1))))],c=new Date(s.at).toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'});
-    return el('button',{class:'hr',...(picks?{role:'checkbox','aria-checked':picks.has(s)}:{}),onclick:()=>{if(!picks)return review(s);picks.has(s)?picks.delete(s):picks.add(s);hist()}},el('span',{class:'no'},s.nth+'本目'),el('span',{},
+    return el('button',{class:'hr',...(picks?{role:'checkbox','aria-checked':picks.has(s)}:wide.matches&&s===S?{'aria-current':'true'}:{}),onclick:()=>{if(!picks)return review(s);picks.has(s)?picks.delete(s):picks.add(s);hist()}},el('span',{class:'no'},s.nth+'本目'),el('span',{},
       el('span',{class:'nm'},s.sample||el('span',{class:'sub'},'試料名なし'),s.done?null:el('span',{class:'badge'},'途中'),un(s)?el('span',{class:'badge un'},'未保存'):null),
       el('span',{class:'sub'},`${c} 開始　匂い ${E.length}件　${s.recs.length?'録音あり':'録音なし'}${has(s)?'　メモあり':''}`),
       W.length?el('span',{class:'ws1'},W.join('、')):null,
@@ -650,7 +672,7 @@ $('padx').onclick=()=>{const e=sel,o=e.ink;e.ink='';touch();ink();log();save();t
 {const v=window.visualViewport,R=document.documentElement;let on=false;
   const fit=()=>{const t=document.activeElement,k=/^(INPUT|TEXTAREA)$/.test(t?.tagName)&&v.scale<1.05&&R.clientHeight-v.height>140;
     if(k){R.style.setProperty('--vt',v.offsetTop+'px');R.style.setProperty('--vh',v.height+'px')}
-    if(k!==on){on=k;R.classList.toggle('kb',k);if(!k){if($('home').hidden&&$('edit').hidden&&$('rev').hidden&&innerWidth>640)scrollTo(0,0);ink();if($('mdlg').open)mink()}}};
+    if(k!==on){on=k;R.classList.toggle('kb',k);if(!k){if($('home').hidden&&$('edit').hidden&&($('rev').hidden||wide.matches)&&innerWidth>640)scrollTo(0,0);ink();if($('mdlg').open)mink()}}};
   if(v)for(const e of['resize','scroll'])v.addEventListener(e,fit)}
 addEventListener('resize',()=>{ink();if($('mdlg').open)mink()});
 
@@ -778,13 +800,13 @@ const play=(e,b)=>{if(cu===e)return quiet();quiet();
   a.play().then(()=>{cu=e;stopAt=t+25;document.querySelectorAll('.pl').forEach(x=>{x.textContent='再生';x.classList.remove('on')});b.textContent='停止';b.classList.add('on')}).catch(x=>toast(`再生できませんでした。上の再生ボタンを押してみてください。（${x.name}）`))};
 
 const clean=v=>String(v).replace(/[\t\r\n]+/g,' ').replace(/^[=+\-@]/,"'$&");
-const review=async s=>{S=s;await prep(s);const inkable=[];const P=$('rev');
+const review=async s=>{const k=++rk,o=$('rev').dataset.id;S=s;await prep(s);if(k!==rk)return;$('rev').dataset.id=s.id;const inkable=[];const P=$('rev');
   /* 保持時間は装置の記録が正なので空欄にし、サイトの時間は目安としてメモに残す */
   const mn=(e,t)=>(at(e,t)/6e4).toFixed(2),when=e=>s.t0==null?'':`サイトの時間 ${mn(e)}分（目安）`,
     line=(w,st,m)=>[day(s),clean(label(s)),'',w,st,'','','','','','',clean(m.filter(Boolean).join('、'))].join('\t');
   const tsv=()=>[...s.es.map(e=>line(e.m?'':clean(e.w.map(w=>w.join(J)).join('、')),e.s||'',[e.m?'装置の'+name(e):'',when(e),e.ink?'手書きあり':''])),...(has(s)?[line('','',['測定のメモ：'+[s.memo.text.trim(),s.memo.ink?'手書きあり':''].filter(Boolean).join('、')])]:[])].join('\n');
-  const nm=el('input',{id:'rname','aria-label':'試料の名前',autocomplete:'off',placeholder:'例　かつおだし'});nm.value=s.sample;nm.oninput=()=>{s.sample=nm.value.trim();S=s;save();chk();upd()};const upd=()=>{P.querySelector('h1').textContent=title(s)},nb=el('b',{}),dn=el('button',{'aria-label':'1つ減らす',onclick:()=>num(s.nth-1)},'−'),num=(n,q)=>{s.nth=Math.max(1,n);nb.textContent=s.nth+'本目';dn.disabled=s.nth<2;if(!q){S=s;save();chk();upd()}},xs=expS(s.exp||'',(x,typing)=>{if(typing||x===(s.exp||''))return;setX(s,x);num(nextN(x,dayOf(s),s))});
-  const one=()=>backup([s],'匂い嗅ぎ_'+fn(s),()=>chk()),need=el('div',{class:'need',id:'need'},el('span',{},'この記録は、まだこの端末の中にしかありません。'),el('button',{class:'main',onclick:one},'保存')),b1=el('button',{id:'bk1',onclick:one},'保存'),chk=()=>{need.hidden=!un(s);b1.hidden=un(s)};chk();num(s.nth||1,true);
+  const nm=el('input',{id:'rname','aria-label':'試料の名前',autocomplete:'off',placeholder:'例　かつおだし'});nm.value=s.sample;nm.oninput=()=>{s.sample=nm.value.trim();S=s;save();chk();upd()};const upd=()=>{P.querySelector('h1').textContent=title(s);if(wide.matches)hist()},nb=el('b',{}),dn=el('button',{'aria-label':'1つ減らす',onclick:()=>num(s.nth-1)},'−'),num=(n,q)=>{s.nth=Math.max(1,n);nb.textContent=s.nth+'本目';dn.disabled=s.nth<2;if(!q){S=s;save();chk();upd()}},xs=expS(s.exp||'',(x,typing)=>{if(typing||x===(s.exp||''))return;setX(s,x);num(nextN(x,dayOf(s),s))});
+  const one=()=>backup([s],'匂い嗅ぎ_'+fn(s),()=>{chk();if(wide.matches&&!$('hist').hidden)hist()}),need=el('div',{class:'need',id:'need'},el('span',{},'この記録は、まだこの端末の中にしかありません。'),el('button',{class:'main',onclick:one},'保存')),b1=el('button',{id:'bk1',onclick:one},'保存'),chk=()=>{need.hidden=!un(s);b1.hidden=un(s)};chk();num(s.nth||1,true);
   P.replaceChildren(...[
     el('div',{class:'row',style:'flex-wrap:nowrap'},el('button',{class:'bk',onclick:()=>show('hist')},'戻る'),el('h1',{},title(s))),need,
     el('div',{class:'row'},el('button',{onclick:async()=>{try{await navigator.clipboard.writeText(tsv());toast(`${s.es.length}件コピーしました。「匂い嗅ぎ記録」の A 列に貼ってください。`)}catch{toast('コピーできませんでした。もう一度押してください。')}}},'コピー'),
@@ -792,8 +814,8 @@ const review=async s=>{S=s;await prep(s);const inkable=[];const P=$('rev');
       el('button',{onclick:()=>{quiet();sel=now=null;fix=false;s.done=false;run();save();startRec()}},'再開'),
       el('button',{onclick:()=>{quiet();sel=now=null;fix=false;run()}},'修正')),
     s.exp?el('div',{class:'sub'},day(s)+' に測定'):null,
-    el('div',{class:'f'},el('b',{},'実験'),xs),el('div',{class:'f'},el('b',{},'何本目'),el('div',{class:'step'},dn,nb,el('button',{'aria-label':'1つ増やす',onclick:()=>num(s.nth+1)},'＋'))),
-    el('div',{class:'f'},el('label',{for:'rname'},'試料の名前'),nm),
+    el('div',{class:'flds'},el('div',{class:'f'},el('b',{},'実験'),xs),el('div',{class:'f',style:'align-content:start'},el('b',{},'何本目'),el('div',{class:'step'},dn,nb,el('button',{'aria-label':'1つ増やす',onclick:()=>num(s.nth+1)},'＋'))),
+    el('div',{class:'f'},el('label',{for:'rname'},'試料の名前'),nm)),
     s.recs.length?el('div',{class:'f'},...s.recs.map((r,i)=>el('div',{class:'row',style:'flex-wrap:nowrap'},el('b',{style:'white-space:nowrap'},'録音'+(s.recs.length>1?' '+(i+1):'')),pls[r.id].b?pls[r.id].a:el('span',{class:'sub'},'この端末に残っていません。')))):el('div',{class:'sub'},'録音はありません。'),
     el('div',{class:'sub'},'「保存」で、記録・手書き・録音が1つのファイルになります。iPad では「ファイルに保存」を選んでください。'),
     el('div',{class:'f'},el('div',{class:'row',style:'justify-content:space-between'},el('h2',{},'メモ'),el('button',{onclick:()=>{quiet();S=s;openMemo()}},has(s)?'編集':'追加')),has(s)?el('div',{class:'memo'},s.memo.text.trim()):null,s.memo?.ink?(()=>{const c=el('canvas',{class:'mc','aria-label':'メモの手書き'});inkable.push([c,s.memo.ink]);return c})():null),
@@ -802,7 +824,7 @@ const review=async s=>{S=s;await prep(s);const inkable=[];const P=$('rev');
     el('div',{},...(s.es.length?s.es.map(e=>{let c=null;if(e.ink){c=el('canvas',{'aria-label':'手書き'});inkable.push([c,e.ink])}
       return el('div',{class:'r'},el('span',{class:'t'},span(e)),el('div',{},el('b',{class:'dotc',style:cv1(e.w[0]?.[0])},name(e)),el('div',{class:'sub'},...(e.m?['']:[e.s?`強さ ${e.s} ${S1[e.s]}`:'強さの記録なし'])),c),s.recs.length?(()=>{const b=el('button',{class:'pl'},'再生');b.onclick=()=>play(e,b);return b})():null)}):[el('div',{class:'sub'},'記録がありません。')])),
     el('button',{id:'rdel',class:'bad',style:'justify-self:start',onclick:()=>del([s])},'削除')].filter(Boolean));
-  show('rev');inkable.forEach(([c,i])=>draw(c,i,IW,Math.max(90,...i.split(/[; ]/).map(q=>+q.split(',')[1]||0))+14))};
+  show('rev');if(o!==s.id)P.scrollTop=0;inkable.forEach(([c,i])=>draw(c,i,IW,Math.max(90,...i.split(/[; ]/).map(q=>+q.split(',')[1]||0))+14))};
 
 /* 始める */
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
