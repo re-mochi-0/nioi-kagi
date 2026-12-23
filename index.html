@@ -300,6 +300,7 @@ button.t,.now1 button.t{box-shadow:none;background:none;padding:0;min-height:40p
 #tdlg{width:min(460px,94vw)}#tclk{display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center}#tclk input{font-size:28px;text-align:center;min-height:60px;min-width:0}#tst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#tst button{padding:0;font-variant-numeric:tabular-nums}#tw{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tw button{padding:0 8px}#tw button[aria-pressed=true]{background:var(--ink);color:var(--on)}
 @media(hover:hover) and (pointer:fine){button.t,.now1 button.t{min-height:26px}button.t small{font-size:12px}.r button.t{min-height:36px}#tclk input{font-size:18px;min-height:38px}}
 @media(min-width:641px) and (max-width:800px){.e{grid-template-columns:52px minmax(0,1fr) auto;gap:6px}.e .ns{padding:3px 6px;font-size:12px}}
+#hbar{flex-wrap:wrap}#hbar b{flex:1 1 100%}#hbar button{flex:1 1 0;padding:0 8px}#hbar .main:disabled{opacity:.3}
 </style>
 </head>
 <body>
@@ -318,7 +319,7 @@ button.t,.now1 button.t{box-shadow:none;background:none;padding:0;min-height:40p
 </div>
 <div id="lib" hidden><div id="hist" class="page" hidden><div class="row" style="justify-content:space-between"><h1>履歴</h1><button id="hsel">選択</button></div>
   <div class="bkbox"><div class="row"><button id="bkall">まとめて保存</button><button id="bkin">読み込み</button></div><div class="sub" id="bkmsg"></div><div id="bkask"></div><input type="file" id="bkfile" aria-label="保存したファイル" hidden></div>
-  <div id="hbar" hidden><b id="hcnt"></b><button id="hexp">実験</button><button id="hdel" class="bad">削除</button><button id="hoff">中止</button></div>
+  <div id="hbar" hidden><b id="hcnt"></b><button id="hsave" class="main">保存</button><button id="hexp">実験</button><button id="hdel" class="bad">削除</button><button id="hoff">中止</button></div>
   <div id="sets"></div></div>
 <div id="rev" class="page" hidden></div></div>
 
@@ -689,7 +690,7 @@ const hist=()=>{const L=[...sets].sort((a,b)=>b.at-a.at),D=[...new Set(L.map(s=>
       el('span',{class:'sub'},`${c} 開始　匂い ${E.length}件　${s.recs.length?'録音あり':'録音なし'}${has(s)?'　メモあり':''}`),
       W.length?el('span',{class:'ws1'},W.join('、')):null,
       s.t0!=null&&E.length?el('span',{class:'strip'},...E.map(e=>{const a=(e.ts-s.t0)/264e2;return a<0||a>100?null:el('i',{style:`left:${a}%;${col(e.w[0]?.[0])?'background:'+col(e.w[0][0]):''}`})})):null),picks?el('span',{class:'ck'}):el('span',{class:'go1'},'›'))};
-  $('hsel').hidden=!!picks||!L.length;$('hbar').hidden=!picks;document.querySelector('.bkbox').hidden=!!picks;if(picks){$('hcnt').textContent=picks.size?picks.size+'本':'記録を選ぶ';$('hdel').disabled=$('hexp').disabled=!picks.size}
+  $('hsel').hidden=!!picks||!L.length;$('hbar').hidden=!picks;document.querySelector('.bkbox').hidden=!!picks;if(picks){$('hcnt').textContent=picks.size?picks.size+'本':'記録を選ぶ';$('hsave').disabled=$('hdel').disabled=$('hexp').disabled=!picks.size}
   const nu=L.filter(un).length;$('bkall').disabled=!L.length;$('bkall').className=nu?'main':'';
   $('bkmsg').textContent=L.length?(nu?`${nu}本は、この端末の中にしかありません。`:'全部、ファイルに保存してあります。')+'記録・手書き・録音・匂いの言葉が1つのファイルになり、別の端末でも読み込めます。':'前に保存したファイルを読み込めます。';
   $('sets').replaceChildren(...(D.length?D.map(d=>{const[dd,x]=d.split(J),l=L.filter(s=>dayOf(s)===dd&&(s.exp||'')===x).sort((a,b)=>b.nth-a.nth||b.at-a.at);return el('div',{class:'dayg'},el('h2',{},el('b',{},wd(dd)+(x?'　'+x:'')),el('span',{class:'sub'},l.length+'本')),...l.map(row))}):[el('div',{class:'sub'},'まだありません。測定を終えると、ここに並びます。')]))};
@@ -985,7 +986,12 @@ const restore=async f=>{if(busy)return;busy=true;$('bkask').replaceChildren();to
     if(D.plan&&typeof D.plan==='object'){let c=0;for(const[k,v]of Object.entries(D.plan))if(/^[xd]:/.test(k)&&!plan[k]&&v&&typeof v==='object'){plan[k]=Object.fromEntries(Object.entries(v).filter(([n,x])=>+n>0&&typeof x==='string'));c++}if(c)savP()}
     hist();toast([add?`${add}本読み込みました。`:'新しく足す記録はありませんでした。',same?`${same}本はもう入っていました。`:'',lost?`録音${lost}本はファイルに入っていませんでした。`:''].join(''))}
   catch(e){hist();toast(e.message==='crc'?'ファイルの一部が壊れていて、読み込めませんでした。':`途中で読み込めなくなりました。空き容量を確かめて、もう一度試してください。（${e.name}）`)}finally{busy=false}};
-$('bkall').onclick=()=>backup([...sets],`匂い嗅ぎ_まとめ_${iso(Date.now())}`,()=>{if(!$('hist').hidden)hist()});
+/* 保存した後は一覧の「未保存」を消す。横に中身を出している時は、そちらの「まだこの端末の中にしか…」も消えるように描き直す */
+const saved=()=>{if($('hist').hidden)return;const y=$('rev').scrollTop;if(wide.matches&&sets.includes(S)&&!$('rev').hidden)review(S).then(()=>$('rev').scrollTop=y);else hist()};
+$('bkall').onclick=()=>backup([...sets],`匂い嗅ぎ_まとめ_${iso(Date.now())}`,saved);
+/* 選んだ記録だけを1つのファイルに。実験か日付がそろっていれば、それを名前に入れる */
+$('hsave').onclick=()=>{const L=[...picks].sort((a,b)=>a.at-b.at);if(!L.length)return;const X=new Set(L.map(s=>s.exp||'')),D=new Set(L.map(dayOf));
+  backup(L,'匂い嗅ぎ_'+(L.length<2?fn(L[0]):`${D.size<2?dayOf(L[0]):iso(Date.now())}${X.size<2?fs(L[0].exp):''}_${L.length}本`),()=>{picks=null;saved()})};
 $('bkin').onclick=()=>$('bkfile').click();$('bkfile').onchange=()=>{const f=$('bkfile').files[0];$('bkfile').value='';if(f)restore(f)};
 let pls={},cu=null,stopAt=0;
 const quiet=()=>{for(const k in pls)pls[k].a.pause()};
