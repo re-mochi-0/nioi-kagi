@@ -210,6 +210,50 @@ button.bad{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:70
   .hr{padding:14px 10px}.hr[aria-current=true]{background:var(--soft);border-radius:12px}.hr[aria-current=true] .strip{background:var(--mid)}.hr[aria-current=true] .go1{color:var(--ink)}
   #edit{max-width:none;padding:28px 22px 30px}#eleft{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 }
+/* 強さ。言葉のすぐ上のいつも同じ場所に置き、記録するまで青く目立たせる */
+#right{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+#str{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:12px;align-items:center;padding:8px 8px 8px 14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--mid)}
+#str .lb{line-height:1.3;overflow:hidden}#str .lb b,#str .lb span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#str .lb b{font-size:18px}
+#str .bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#str button{min-height:54px;padding:0 6px;font-size:20px;font-weight:700;box-shadow:none;background:var(--soft)}#str button small{font-size:14px;margin-left:7px}
+#str.ask{box-shadow:inset 0 0 0 3px var(--aim);background:color-mix(in srgb,var(--aim) 9%,var(--bg))}#str.ask .lb b{color:var(--aim)}
+#str.ask button{background:color-mix(in srgb,var(--aim) calc(var(--k)*15%),var(--bg));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--aim) 55%,var(--bg))}
+#str button[aria-pressed=true]{background:var(--ink);color:var(--on)}.kb #str{display:none}
+.e{grid-template-columns:106px minmax(0,1fr) auto}.e .ns,.nsb{font-size:13px;line-height:1;padding:6px 9px;border-radius:12px;color:var(--on);background:var(--aim);font-weight:700;white-space:nowrap}
+.rst{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.rst button{min-height:44px;padding:0 14px}#nos{box-shadow:inset 0 0 0 2px var(--aim)}
+@media(max-width:640px){#str{grid-template-columns:1fr;gap:6px;padding:8px}#str .lb{display:flex;gap:8px;align-items:baseline;padding-left:4px}#str button{min-height:48px;font-size:17px}#str button small{font-size:13px;margin-left:4px}}
+/* 選ぶ欄の矢印。端に張りつかないように自分で置く */
+select{-webkit-appearance:none;appearance:none;padding-right:44px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23838388' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:20px}
+#cmp1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23838388' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;padding-right:24px;background-position:right 5px center;background-size:15px}
+/* パソコン（マウスで使う時）。指で押す大きさは要らないので、文字も欄も小さく締める */
+@media(hover:hover) and (pointer:fine){
+  body{font-size:14px}.sub,.f>b .sub,.f>label .sub{font-size:12.5px;font-weight:500}
+  button,input,select{min-height:34px;border-radius:8px}button{padding:0 13px}input,select{font-size:14px;padding:0 11px}select{padding-right:34px;background-position:right 10px center;background-size:16px}textarea{border-radius:8px}
+  button:not(:disabled):hover{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}button.main:not(:disabled):hover,button[aria-pressed=true]:hover{background:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+  .w[style*='--c']:hover{background:color-mix(in srgb,var(--c) 30%,var(--bg))}#clock:hover,.wt .star:hover,button.del:hover,.x:hover{background:none!important}
+  h1{font-size:20px}h2{font-size:15px}.f{gap:6px}.big{min-height:38px;font-size:14px}
+  .page{gap:20px;padding-top:24px}.step{grid-template-columns:36px 72px 36px;gap:6px}.step button,.flds .step button{min-height:38px;font-size:16px;padding:0}.step b{font-size:14px}.flds{gap:16px}.flds .step,.which .step{grid-template-columns:36px 72px 36px}
+  .date{min-height:38px;font-size:14px;font-weight:500;border-radius:8px}.which{gap:10px}
+  dialog{padding:20px;border-radius:14px;width:min(380px,92vw)}dialog form,dialog>div{gap:13px}#clk input{font-size:18px;min-height:38px}#mdlg{width:min(600px,94vw)}
+  .hr{grid-template-columns:52px minmax(0,1fr) 14px;padding:10px 8px}.hr[role=checkbox]{grid-template-columns:52px minmax(0,1fr) 20px}.hr .no,.hr .nm{font-size:14px}.hr .ws1{font-size:13px}.hr .go1{font-size:16px}.hr .strip{height:8px;margin-top:5px}.hr .ck{width:20px;height:20px;font-size:12px}.badge{font-size:11px;padding:3px 7px}
+  .dayg h2{font-size:13px;padding-bottom:6px}#sets{gap:20px}.bkbox{margin-bottom:18px;gap:8px}.need{padding:9px 12px;border-radius:10px}#hbar{padding:8px 10px;border-radius:10px;gap:6px;margin-bottom:14px}
+  .r{grid-template-columns:72px minmax(0,1fr) auto;padding:9px 0}.r .t{font-size:14px}audio{height:36px}
+  header{padding:10px 18px 8px;gap:7px}#clock{font-size:36px;min-height:38px}#state{font-size:15px}.bar{height:12px}#cmp1{font-size:12.5px;height:22px;min-height:0;border-radius:6px}.top{gap:14px}#recs .dot{width:10px;height:10px}
+  main{grid-template-columns:300px minmax(0,1fr)}:is(#right,#eright){gap:8px}#find :is(input,button),#eq{min-height:36px}:is(#ownw,#eq){padding-left:36px;background-position:11px 50%;background-size:17px}
+  :is(#opts,#eopts){grid-template-columns:repeat(auto-fill,minmax(clamp(150px,13vw,220px),1fr));grid-auto-rows:minmax(56px,84px);gap:7px}#eopts{grid-auto-rows:minmax(56px,auto)}.w,.w.new{border-radius:10px}.w{padding:7px 12px}.w b,.wt .w b{font-size:14.5px}.w span{font-size:12px}.wt .w{padding-right:36px}.wt .star,.wt .star[aria-pressed=true]{width:34px;font-size:16px}.w.new{padding:5px}
+  :is(#fav,#efav) b{font-size:12.5px}:is(#fav,#efav) button{font-size:13px;padding:0 11px;border-radius:17px}.dotc[style*='--c']::before,.e[style*='--c'] .dotc::before{width:8px;height:8px}
+  :is(#crumb,#ecrumb){font-size:15px;min-height:34px;gap:9px}:is(#crumb,#ecrumb) button{font-size:13.5px}.tag{font-size:12px;padding:5px 9px}
+  .now1{padding:11px 12px;border-radius:12px;gap:8px}.now1 .t{font-size:17px}.now1 .n{font-size:14px}.ws button{min-height:30px}.st button{min-height:34px;font-size:14px}.st small{font-size:12px}#next{min-height:40px;font-size:14.5px}
+  .e{grid-template-columns:64px minmax(0,1fr) auto;padding:5px 6px}#miss::before{width:16px;height:16px;font-size:11px;margin-right:6px}#pad{height:130px}#hint,#mhint{font-size:13px}#own #padx{min-height:30px;font-size:12.5px}.ord button{font-size:15px}
+  #str{padding:6px 6px 6px 12px;border-radius:10px;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#str .lb b{font-size:14px}#str button{min-height:36px;font-size:14.5px}#str button small{font-size:12.5px}.e .ns,.nsb{font-size:11.5px;padding:4px 7px}.rst button{min-height:30px}
+  #toast{font-size:13.5px;padding:8px 14px;border-radius:10px}#run:not([hidden])~#toast{bottom:62px;max-width:274px}
+}
+@media(hover:hover) and (pointer:fine) and (min-width:900px){
+  #tabs{width:168px;padding:20px 10px;gap:2px}#tabs button{grid-template-columns:20px 1fr;grid-auto-flow:column;justify-items:start;align-items:center;gap:10px;min-height:36px;padding:0 10px;font-size:14px;font-weight:500;border-radius:8px}#tabs button[aria-current=page]{font-weight:700}#tabs svg{width:19px;height:19px}
+  body:has(#tabs:not([hidden])){padding-left:168px}body:has(#tabs:not([hidden])) #toast{left:calc(50% + 84px)}
+  #home{max-width:840px;margin:0;gap:22px 24px;padding:26px 32px}#home :is(.big,.date,.step button){min-height:38px}#home #go{min-height:42px;font-size:15px;justify-self:start;width:220px}
+  #lib:not([hidden]){grid-template-columns:clamp(300px,30%,380px) minmax(0,1fr)}#lib .page{padding:24px 18px}#lib #rev{padding:24px 32px}#rev>*{max-width:820px}
+  #edit{padding:24px 14px;max-width:1240px}
+}
 </style>
 </head>
 <body>
@@ -221,7 +265,7 @@ button.bad{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:70
   <div class="f"><b>測定した日と、<span id="nof"></span>何本目か</b>
     <div class="which"><label class="date"><span id="dlab"></span><input type="date" id="mday" aria-label="測定した日"></label>
       <div class="step"><button id="nd" aria-label="1つ減らす">−</button><b id="nth"></b><button id="nu" aria-label="1つ増やす">＋</button></div></div></div>
-  <div class="f" id="smpf"><label for="sample">試料の名前<span class="sub">　書かなくても始められます。後からでも入れられます。</span></label><input id="sample" class="big" autocomplete="off" placeholder="例　かつおだし"></div>
+  <div class="f" id="smpf"><label for="sample">試料の名前<span class="sub">　後からでも入れられます。</span></label><input id="sample" class="big" autocomplete="off" placeholder="例　かつおだし"></div>
   <div class="f" id="cmpf"><label for="cmp0">比べる測定<span class="sub">　前に匂った時間が、測定中の上の帯に並びます。</span></label><select id="cmp0" class="big"></select></div>
   <div class="f"><button class="main big" id="go">測定開始</button><div class="sub">押すと録音が始まり、次の画面で MS の時間を合わせます。MS がもう動いていても始められます。</div></div>
 </div>
@@ -249,7 +293,7 @@ button.bad{color:var(--rec);box-shadow:inset 0 0 0 2px var(--rec);font-weight:70
       <div id="log"></div>
       <div id="foot"><button id="miss">押し間違い</button><button id="memo">メモ</button></div>
     </div>
-    <div id="right"><div id="find"><input id="ownw" type="search" enterkeyhint="done" autocomplete="off" aria-label="言葉を探す・入れる" placeholder="言葉を探す・入れる"><button id="ownb">追加</button></div><div id="fav"></div><div id="crumb"></div><div id="opts"></div><div id="own"><div id="padw"><canvas id="pad" aria-label="自由記述の手書き"></canvas><span id="hint"></span><button id="padx" class="del">消去</button></div></div></div>
+    <div id="right"><div id="find"><input id="ownw" type="search" enterkeyhint="done" autocomplete="off" aria-label="言葉を探す・入れる" placeholder="言葉を探す・入れる"><button id="ownb">追加</button></div><div id="fav"></div><div id="str" role="group" aria-label="強さ"></div><div id="crumb"></div><div id="opts"></div><div id="own"><div id="padw"><canvas id="pad" aria-label="自由記述の手書き"></canvas><span id="hint"></span><button id="padx" class="del">消去</button></div></div></div>
   </main>
 </div>
 
@@ -643,11 +687,15 @@ const card=e=>{const on=!fix&&!S.done;return el('div',{class:'now1'+(e===sel&&ki
     el('div',{class:'ws'},...(e.w.length?e.w.map(w=>el('span',{class:'chip'+(sw?.w===w?' sw':''),style:cv1(w[0])},
         el('button',{title:'変更','aria-label':w.join(J)+'を変更',onclick:()=>w===draft?0:more(e,w)},w.join(J)),
         el('button',{class:'x','aria-label':w.join(J)+'を外す',onclick:()=>{if(w===draft)done();e.w.splice(e.w.indexOf(w),1);sw=null;delete e.q;sel=e;chg()}},'×'))):[el('span',{class:'n'},e.m?'装置の押し間違い':e.ink?'手書き':'右から選ぶ')]),
-      e.w.length&&!e.m&&!draft?el('button',{class:'plus',onclick:()=>more(e)},'追加'):null),
-    e.m?null:el('div',{class:'st',role:'group','aria-label':'強さ'},...[1,2,3].map(n=>el('button',{'aria-pressed':e.s===n,onclick:()=>{e.s=e.s===n?0:n;touch();cur();log();save()}},String(n),el('small',{},S1[n])))))};
+      e.w.length&&!e.m&&!draft?el('button',{class:'plus',onclick:()=>more(e)},'追加'):null))};
 const cur=()=>{ink();$('next').hidden=S.done||!sel;const L=sel?[sel]:[];
   $('cur').replaceChildren(...(L.length?L.map(card):[el('div',{class:'now1'},el('div',{class:'sub'},S.done?'直す記録を下から選ぶ。':'匂ったら、右の分類を押すか、右下に手書きする。その瞬間の時間が残る。次に匂ったら、また分類を押す。'))]))};
-const log=()=>{$('log').replaceChildren(...[...S.es].reverse().filter(e=>e!==sel||S.done).map(e=>el('button',{class:'e','aria-current':fix&&e===sel,style:cv1(e.w[0]?.[0]),onclick:()=>open(e)&&!S.done?resume(e):pick(e)},el('b',{},span(e)),el('span',{class:'dotc'},name(e)+(e.q?'（途中）':'')),el('em',{},e.s?String(e.s):''))))};
+/* 強さを付ける相手：今の匂い。なければ、まだ付いていない一番新しい匂い。付けた直後の1.5秒は、結果が見えるようにそのまま出す */
+let rt=null,rts=0;const noS=e=>!e.m&&!e.s,tgt=()=>sel?(sel.m?null:sel):S.done?null:rt&&S.es.includes(rt)&&Date.now()-rts<1500?rt:S.es.filter(noS).at(-1)||null;
+const str=()=>{const e=tgt(),b=$('str');b.className=e&&!e.s?'ask':'';
+  b.replaceChildren(el('div',{class:'lb'},el('b',{},e&&!e.s?'強さは？':'強さ'),el('span',{class:'sub'},e?`${tm(e)}　${word(e)}`.trim():'匂いを選ぶと押せます')),
+    el('div',{class:'bt'},...[1,2,3].map(n=>{const x=el('button',{'aria-pressed':!!e&&e.s===n,style:'--k:'+n,onclick:()=>{if(rt===e&&Date.now()-rts<500)return;rt=e;rts=Date.now();e.s=e.s===n?0:n;if(sel===e)touch();else setTimeout(()=>{if(!$('run').hidden)str()},1550);str();log();save()}},String(n),el('small',{},S1[n]));x.disabled=!e;return x})))};
+const log=()=>{$('log').replaceChildren(...[...S.es].reverse().filter(e=>e!==sel||S.done).map(e=>el('button',{class:'e','aria-current':fix&&e===sel,style:cv1(e.w[0]?.[0]),onclick:()=>open(e)&&!S.done?resume(e):pick(e)},el('b',{},span(e)),el('span',{class:'dotc'},name(e)+(e.q?'（途中）':'')),e.s?el('em',{},'強さ '+e.s):noS(e)?el('span',{class:'ns'},'強さなし'):'')))};
 
 /* 自由記述の手書き。線は「x,y x,y;…」の文字で持つ（横780を基準にした座標） */
 const IW=780,cv=$('pad');let pen=false,g=null;try{pen=localStorage.getItem('sniff-pen')==='1'}catch{}
@@ -689,7 +737,7 @@ const panel=()=>{const n=path.at(-1)||T;
   $('crumb').className=path.length?'':'top0';
   const q=qv();if(q)$('opts').replaceChildren(...hits(seek(q),q,found,'「追加」で、書いたまま記録できます。'));
   else $('opts').replaceChildren(...n.c.map(x=>el('button',{class:'w',style:cv1((path[0]||x).n),onclick:()=>tap(x)},el('b',{},x.n,x.c.length?el('i',{},'›'):null),el('span',{},x.c.length?x.c.map(y=>y.n).join('、'):x.d))),...(!path.length&&!S.done&&!(sel&&!sel.w.length)&&!fix?[el('button',{class:'w',onclick:()=>start()},el('b',{},'わからない'),el('span',{},'時間だけ先に残す'))]:[]));
-  $('opts').scrollTop=0;$('ownw').placeholder='言葉を探す・入れる';hint()};
+  str();$('opts').scrollTop=0;$('ownw').placeholder='言葉を探す・入れる';hint()};
 $('ownb').onclick=free;$('ownw').onfocus=()=>touch();$('ownw').oninput=()=>{touch();if(!$('ownw').value.trim())qt=0;else qt=qt||Date.now();panel()};$('ownw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)free()};
 /* 選択肢を編集する */
 /* 測定中と同じ動き：分類を押すと中が開く。左の札は、開いた分類か、選んだ言葉（X）を直す所。P＝開いている道 */
@@ -806,9 +854,11 @@ const review=async s=>{const k=++rk,o=$('rev').dataset.id;S=s;await prep(s);if(k
     line=(w,st,m)=>[day(s),clean(label(s)),'',w,st,'','','','','','',clean(m.filter(Boolean).join('、'))].join('\t');
   const tsv=()=>[...s.es.map(e=>line(e.m?'':clean(e.w.map(w=>w.join(J)).join('、')),e.s||'',[e.m?'装置の'+name(e):'',when(e),e.ink?'手書きあり':''])),...(has(s)?[line('','',['測定のメモ：'+[s.memo.text.trim(),s.memo.ink?'手書きあり':''].filter(Boolean).join('、')])]:[])].join('\n');
   const nm=el('input',{id:'rname','aria-label':'試料の名前',autocomplete:'off',placeholder:'例　かつおだし'});nm.value=s.sample;nm.oninput=()=>{s.sample=nm.value.trim();S=s;save();chk();upd()};const upd=()=>{P.querySelector('h1').textContent=title(s);if(wide.matches)hist()},nb=el('b',{}),dn=el('button',{'aria-label':'1つ減らす',onclick:()=>num(s.nth-1)},'−'),num=(n,q)=>{s.nth=Math.max(1,n);nb.textContent=s.nth+'本目';dn.disabled=s.nth<2;if(!q){S=s;save();chk();upd()}},xs=expS(s.exp||'',(x,typing)=>{if(typing||x===(s.exp||''))return;setX(s,x);num(nextN(x,dayOf(s),s))});
+  /* 強さを付け忘れた匂いは、ここでも付けられる */
+  const nos=el('div',{class:'need',id:'nos'}),cn=()=>{const n=s.es.filter(noS).length;nos.hidden=!n;nos.textContent=`強さを付けていない匂いが${n}件あります。下の一覧で付けられます。`},rate=e=>{const b=el('div',{class:'rst',role:'group','aria-label':'強さ'}),d=()=>{b.replaceChildren(...[1,2,3].map(n=>el('button',{'aria-pressed':e.s===n,onclick:()=>{e.s=e.s===n?0:n;S=s;save();d();cn();chk()}},`${n} ${S1[n]}`)))};d();return b};cn();
   const one=()=>backup([s],'匂い嗅ぎ_'+fn(s),()=>{chk();if(wide.matches&&!$('hist').hidden)hist()}),need=el('div',{class:'need',id:'need'},el('span',{},'この記録は、まだこの端末の中にしかありません。'),el('button',{class:'main',onclick:one},'保存')),b1=el('button',{id:'bk1',onclick:one},'保存'),chk=()=>{need.hidden=!un(s);b1.hidden=un(s)};chk();num(s.nth||1,true);
   P.replaceChildren(...[
-    el('div',{class:'row',style:'flex-wrap:nowrap'},el('button',{class:'bk',onclick:()=>show('hist')},'戻る'),el('h1',{},title(s))),need,
+    el('div',{class:'row',style:'flex-wrap:nowrap'},el('button',{class:'bk',onclick:()=>show('hist')},'戻る'),el('h1',{},title(s))),need,nos,
     el('div',{class:'row'},el('button',{onclick:async()=>{try{await navigator.clipboard.writeText(tsv());toast(`${s.es.length}件コピーしました。「匂い嗅ぎ記録」の A 列に貼ってください。`)}catch{toast('コピーできませんでした。もう一度押してください。')}}},'コピー'),
       b1,
       el('button',{onclick:()=>{quiet();sel=now=null;fix=false;s.done=false;run();save();startRec()}},'再開'),
@@ -822,7 +872,7 @@ const review=async s=>{const k=++rk,o=$('rev').dataset.id;S=s;await prep(s);if(k
     s.t0==null&&s.es.length?el('div',{class:'sub'},'MS の時間を合わせていないので、時計の時刻で出しています。'):null,
     s.es.length?el('div',{class:'sub'},'時間は、サイトで押した時の目安です。保持時間は装置の記録を使ってください。'):null,
     el('div',{},...(s.es.length?s.es.map(e=>{let c=null;if(e.ink){c=el('canvas',{'aria-label':'手書き'});inkable.push([c,e.ink])}
-      return el('div',{class:'r'},el('span',{class:'t'},span(e)),el('div',{},el('b',{class:'dotc',style:cv1(e.w[0]?.[0])},name(e)),el('div',{class:'sub'},...(e.m?['']:[e.s?`強さ ${e.s} ${S1[e.s]}`:'強さの記録なし'])),c),s.recs.length?(()=>{const b=el('button',{class:'pl'},'再生');b.onclick=()=>play(e,b);return b})():null)}):[el('div',{class:'sub'},'記録がありません。')])),
+      return el('div',{class:'r'},el('span',{class:'t'},span(e)),el('div',{},el('b',{class:'dotc',style:cv1(e.w[0]?.[0])},name(e)),el('div',{class:'sub'},e.m?'':e.s?`強さ ${e.s} ${S1[e.s]}`:''),noS(e)?rate(e):null,c),s.recs.length?(()=>{const b=el('button',{class:'pl'},'再生');b.onclick=()=>play(e,b);return b})():null)}):[el('div',{class:'sub'},'記録がありません。')])),
     el('button',{id:'rdel',class:'bad',style:'justify-self:start',onclick:()=>del([s])},'削除')].filter(Boolean));
   show('rev');if(o!==s.id)P.scrollTop=0;inkable.forEach(([c,i])=>draw(c,i,IW,Math.max(90,...i.split(/[; ]/).map(q=>+q.split(',')[1]||0))+14))};
 
