@@ -301,6 +301,7 @@ button.t,.now1 button.t{box-shadow:none;background:none;padding:0;min-height:40p
 @media(hover:hover) and (pointer:fine){button.t,.now1 button.t{min-height:26px}button.t small{font-size:12px}.r button.t{min-height:36px}#tclk input{font-size:18px;min-height:38px}}
 @media(min-width:641px) and (max-width:800px){.e{grid-template-columns:52px minmax(0,1fr) auto;gap:6px}.e .ns{padding:3px 6px;font-size:12px}}
 #hbar{flex-wrap:wrap}#hbar b{flex:1 1 100%}#hbar button{flex:1 1 0;padding:0 8px}#hbar .main:disabled{opacity:.3}
+#gdlg{width:min(560px,94vw)}#gdlg a{color:inherit;font-weight:700;text-underline-offset:4px;align-self:center}#gst:empty,#gmsg:empty{display:none}#gst.bad{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -318,7 +319,7 @@ button.t,.now1 button.t{box-shadow:none;background:none;padding:0;min-height:40p
   <div class="f"><button class="main big" id="go">測定開始</button><div class="sub">次の画面で MS の時間を合わせると、録音が始まります。MS がもう動いていても始められます。</div></div>
 </div>
 <div id="lib" hidden><div id="hist" class="page" hidden><div class="row" style="justify-content:space-between"><h1>履歴</h1><button id="hsel">選択</button></div>
-  <div class="bkbox"><div class="row"><button id="bkall">まとめて保存</button><button id="bkin">読み込み</button></div><div class="sub" id="bkmsg"></div><div id="bkask"></div><input type="file" id="bkfile" aria-label="保存したファイル" hidden></div>
+  <div class="bkbox"><div class="row"><button id="bkall">まとめて保存</button><button id="bkin">読み込み</button><button id="gopen">ドライブ</button></div><div class="sub" id="bkmsg"></div><div class="sub" id="gst" role="status"></div><div id="bkask"></div><input type="file" id="bkfile" aria-label="保存したファイル" hidden></div>
   <div id="hbar" hidden><b id="hcnt"></b><button id="hsave" class="main">保存</button><button id="hexp">実験</button><button id="hdel" class="bad">削除</button><button id="hoff">中止</button></div>
   <div id="sets"></div></div>
 <div id="rev" class="page" hidden></div></div>
@@ -379,6 +380,11 @@ button.t,.now1 button.t{box-shadow:none;background:none;padding:0;min-height:40p
   <button id="tok" class="main big">決定</button><button id="tback"></button><button id="tx">閉じる</button></div></dialog>
 <dialog id="pdlg"><div><div><h2>比べる測定</h2><div class="sub">選んだ測定で匂った時間を、上の帯に重ねて出します。多くの測定で匂った所ほど、山が高くなります。</div></div>
   <div id="pl"></div><button id="pok" class="main big">決定</button></div></dialog>
+<dialog id="gdlg"><div><div><h2>ドライブへの自動保存</h2><div class="sub">測定を終えるたびに、記録と録音が自分の Google ドライブの「匂い嗅ぎ記録」フォルダに入ります。</div></div>
+  <div class="f" id="goff"><b>1　プログラムを Google に置く</b><div class="sub">コピーして、Apps Script に貼ります。</div><div class="row"><button id="gcopy">コピー</button><a id="gnew" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Apps Script を開く</a></div>
+    <label for="gurl" style="margin-top:14px">2　できた URL を入れる</label><input id="gurl" class="big" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec"><button id="gok" class="main big">決定</button></div>
+  <div class="f" id="gon"><b id="gcnt"></b><div class="row"><button id="gsend" class="main">送信</button><button id="gshare">接続コード</button><button id="gcut" class="del">解除</button></div><div class="sub">「接続コード」をコピーして、別の端末のこの画面の URL の欄に貼ると、その端末からも同じ場所に入ります。人には渡さないでください。</div></div>
+  <div class="sub" id="gmsg" role="status"></div><button id="gx">閉じる</button></div></dialog>
 <dialog id="mdlg"><div>
   <div><h2>測定のメモ</h2><div class="sub">時間は付きません。測定1本につき1つ、いつでも書き足せます。</div></div>
   <textarea id="mtext" rows="4" aria-label="測定のメモ" placeholder="文字で書く"></textarea>
@@ -681,21 +687,21 @@ wide.onchange=()=>{if(isL(vw))show(vw)};
 const show=v=>{const two=wide.matches&&isL(v),stay=two&&isL(vw);vw=v;if(!isL(v))rk++;if(!stay)$('toast').hidden=true;if(v!=='rev')quiet();for(const i of['home','run','edit'])$(i).hidden=i!==v;
   $('lib').hidden=!isL(v);$('hist').hidden=!(v==='hist'||two);$('rev').hidden=!(v==='rev'||(two&&sets.length));scrollTo(0,0);if(!stay)for(const i of['home','lib','run','edit'])$(i).scrollTop=0;$('tabs').hidden=v==='run';$('sky').className=v==='run'?$('hd').className:'';
   for(const[b,...n]of[['tohome','home'],['tohist','hist','rev'],['toedit','edit']])n.includes(v)?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
-  if(v==='home')home();if(v==='hist'){picks=null;$('bkask').replaceChildren();hist();const s=two&&(sets.includes(S)?S:[...sets].sort((a,b)=>b.at-a.at)[0]);if(s)review(s)}if(v==='rev'&&two){if(!stay)picks=null;hist()}};navigator.storage?.persist?.();
+  if(v==='home')home();if(v==='hist'){picks=null;bkoff();$('bkask').replaceChildren();hist();const s=two&&(sets.includes(S)?S:[...sets].sort((a,b)=>b.at-a.at)[0]);if(s)review(s)}if(v==='rev'&&two){if(!stay)picks=null;hist()}};navigator.storage?.persist?.();
 const home=()=>{auto=true;setDay();$('expbox').replaceChildren(expS(xp,(x,t)=>{xp=x;if(!t)savX();cnt()}));cmpB()};
 const hist=()=>{const L=[...sets].sort((a,b)=>b.at-a.at),D=[...new Set(L.map(s=>dayOf(s)+J+(s.exp||'')))].sort((a,b)=>a.slice(0,10)<b.slice(0,10)?1:a.slice(0,10)>b.slice(0,10)?-1:0),wd=d=>new Date(d+'T12:00').toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
   const row=s=>{const E=s.es.filter(e=>!e.m),W=[...new Set(E.flatMap(e=>e.w.map(w=>w.at(-1))))],c=new Date(s.at).toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'});
     return el('button',{class:'hr',...(picks?{role:'checkbox','aria-checked':picks.has(s)}:wide.matches&&s===S?{'aria-current':'true'}:{}),onclick:()=>{if(!picks)return review(s);picks.has(s)?picks.delete(s):picks.add(s);hist()}},el('span',{class:'no'},s.nth+'本目'),el('span',{},
       el('span',{class:'nm'},s.sample||el('span',{class:'sub'},'試料名なし'),s.done?null:el('span',{class:'badge'},'途中'),un(s)?el('span',{class:'badge un'},'未保存'):null),
-      el('span',{class:'sub'},`${c} 開始　匂い ${E.length}件　${s.recs.length?'録音あり':'録音なし'}${has(s)?'　メモあり':''}`),
+      el('span',{class:'sub'},`${c} 開始　匂い ${E.length}件　${s.recs.length?'録音あり':'録音なし'}${has(s)?'　メモあり':''}${s.up&&s.up===sig(s)?'　ドライブ済み':''}`),
       W.length?el('span',{class:'ws1'},W.join('、')):null,
       s.t0!=null&&E.length?el('span',{class:'strip'},...E.map(e=>{const a=(e.ts-s.t0)/264e2;return a<0||a>100?null:el('i',{style:`left:${a}%;${col(e.w[0]?.[0])?'background:'+col(e.w[0][0]):''}`})})):null),picks?el('span',{class:'ck'}):el('span',{class:'go1'},'›'))};
   $('hsel').hidden=!!picks||!L.length;$('hbar').hidden=!picks;document.querySelector('.bkbox').hidden=!!picks;if(picks){$('hcnt').textContent=picks.size?picks.size+'本':'記録を選ぶ';$('hsave').disabled=$('hdel').disabled=$('hexp').disabled=!picks.size}
   const nu=L.filter(un).length;$('bkall').disabled=!L.length;$('bkall').className=nu?'main':'';
-  $('bkmsg').textContent=L.length?(nu?`${nu}本は、この端末の中にしかありません。`:'全部、ファイルに保存してあります。')+'記録・手書き・録音・匂いの言葉が1つのファイルになり、別の端末でも読み込めます。':'前に保存したファイルを読み込めます。';
+  $('bkmsg').textContent=L.length?(nu?`${nu}本は、この端末の中にしかありません。「まとめて保存」で、その${nu}本を約4本ずつのファイルに分けて保存します。`:'全部、保存してあります。「まとめて保存」で、全部をもう一度保存できます。')+'ファイルは別の端末でも読み込めます。':'前に保存したファイルを読み込めます。';gshow();
   $('sets').replaceChildren(...(D.length?D.map(d=>{const[dd,x]=d.split(J),l=L.filter(s=>dayOf(s)===dd&&(s.exp||'')===x).sort((a,b)=>b.nth-a.nth||b.at-a.at);return el('div',{class:'dayg'},el('h2',{},el('b',{},wd(dd)+(x?'　'+x:'')),el('span',{class:'sub'},l.length+'本')),...l.map(row))}):[el('div',{class:'sub'},'まだありません。測定を終えると、ここに並びます。')]))};
 /* 選んでまとめて消す・実験に入れる */
-let picks=null,gone=[];
+let picks=null,gone=[],bkoff=()=>{};
 $('hsel').onclick=()=>{picks=new Set();hist()};$('hoff').onclick=()=>{picks=null;hist()};
 /* 消す時は、まず印（del）だけ付けて一覧から外す。「元に戻す」が出ている間は中身を残し、その後か次に開いた時に、録音ごと消す */
 const purge=async()=>{const L=gone;gone=[];for(const s of L)try{for(const c of s.recs){delete chunks[c.id];await tx('chunks','readwrite',o=>o.delete(IDBKeyRange.bound([c.id,0],[c.id,1e9])))}await tx('sets','readwrite',o=>o.delete(s.id))}catch{}};
@@ -941,7 +947,7 @@ $('setclk').onclick=()=>{const n=Date.now(),m=+$('mm').value||0,s=+$('ss').value
 for(const b of document.querySelectorAll('[data-d]'))b.onclick=()=>setT(S.t0-b.dataset.d*1000);
 $('recb').onclick=startRec;
 $('dx').onclick=()=>$('dlg').close();
-$('end').onclick=async()=>{const s=S;done();sel=now=null;fix=false;s.done=true;await stopRec();offMic();wl?.release?.();wl=null;save();review(s);keep()};
+$('end').onclick=async()=>{const s=S;done();sel=now=null;fix=false;s.done=true;await stopRec();offMic();wl?.release?.();wl=null;save();review(s);keep();setTimeout(push,500)};
 
 /* 見直し */
 const file=async(name,blob,ok=()=>{})=>{const f=new File([blob],name,{type:blob.type});
@@ -961,23 +967,37 @@ const unzip=async f=>{const t=new DataView(await f.slice(Math.max(0,f.size-65557
     M.set(nm.normalize('NFC'),async()=>{const q=new DataView(await f.slice(o,o+30).arrayBuffer()),s=o+30+q.getUint16(26,true)+q.getUint16(28,true);let b=f.slice(s,s+z);if(m===8)b=await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();const a=await b.arrayBuffer();if(crc(new Uint8Array(a))!==c)throw new Error('crc');return a})}
   return M};
 /* 保存した時の中身を覚えておき、変わっていれば「未保存」 */
-const sig=s=>{const{bak,memo:m,...o}=s;if(has(s))o.memo=m;return String(crc(new TextEncoder().encode(JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v))))},un=s=>s.bak!==sig(s);
+const sig=s=>{const{bak,up,memo:m,...o}=s;if(has(s))o.memo=m;return String(crc(new TextEncoder().encode(JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v))))},un=s=>{const g=sig(s);return s.bak!==g&&s.up!==g};
 const putS=s=>tx('sets','readwrite',o=>o.put(JSON.parse(JSON.stringify(s)))),fs=x=>x?'_'+x.replace(/[\\/:*?"<>|]/g,''):'',fn=s=>`${dayOf(s)}${fs(s.exp)}_${s.nth||1}本目${fs(s.sample)}`,ext=r=>r.mime.includes('mp4')?'m4a':'webm';
 let busy=false;
-const backup=async(L,name,then)=>{if(busy)return;busy=true;toast('ファイルを用意しています。');
-  try{const F=[],files={},C=JSON.parse(JSON.stringify(L)),used=new Set();let lost=0;
-    for(const s of C){let d=fn(s),k=2;while(used.has(d))d=fn(s)+'_'+k++;used.add(d);for(const[i,c]of s.recs.entries()){const b=await blobOf(c);if(!b){lost++;continue}const p=`${d}/録音${s.recs.length>1?i+1:''}.${ext(c)}`;files[c.id]=p;F.push([p,b])}}
-    const g=C.map(sig);C.forEach((s,i)=>s.bak=g[i]);
-    F.unshift(['データ.json',new Blob([JSON.stringify({app:'nioi-kagi',v:1,at:Date.now(),sets:C,words:T,plan,files})],{type:'application/json'})]);
-    const z=await zip(F);$('toast').hidden=true;
-    await file(name+'.zip',z,()=>{L.forEach((s,i)=>{s.bak=g[i];putS(s).catch(()=>{})});toast(lost?`保存しました。ただし、録音${lost}本はこの端末に残っていないので入っていません。`:'保存しました。');then?.()})}
+/* 録音は1本15MBほど。全部を一度に読むとメモリに収まらないので、max を超えたところで区切って返す */
+const gather=async(L,max=Infinity,on)=>{const F=[],files={},C=[],used=new Set();let lost=0,z=0;
+  for(const s0 of L){if(C.length&&z>=max)break;on?.(C.length);const s=JSON.parse(JSON.stringify(s0));delete s.up;let d=fn(s),k=2;while(used.has(d))d=fn(s)+'_'+k++;used.add(d);
+    for(const[i,c]of s.recs.entries()){const b=await blobOf(c);if(!b){lost++;continue}const p=`${d}/録音${s.recs.length>1?i+1:''}.${ext(c)}`;files[c.id]=p;F.push([p,b]);z+=b.size}C.push(s)}
+  const g=C.map(sig);C.forEach((s,i)=>s.bak=g[i]);
+  F.unshift(['データ.json',new Blob([JSON.stringify({app:'nioi-kagi',v:1,at:Date.now(),sets:C,words:T,plan,files})],{type:'application/json'})]);
+  return{F,g,lost,n:C.length}};
+const lostT=n=>n?`ただし、録音${n}本はこの端末に残っていないので入っていません。`:'';
+const backup=async(L,name,then)=>{if(L.length>1)return bulk(L,name,then);if(busy)return;busy=true;toast('ファイルを用意しています。');
+  try{const{F,g,lost}=await gather(L),z=await zip(F);$('toast').hidden=true;
+    await file(name+'.zip',z,()=>{L.forEach((s,i)=>{s.bak=g[i];putS(s).catch(()=>{})});toast('保存しました。'+lostT(lost));then?.()})}
   catch(e){toast(`保存できませんでした。（${e.name}）`)}finally{busy=false}};
+/* 何本もある時は約4本（60MB）ずつ用意し、1つ保存するたびに次を用意する。iPad は押した直後でないと保存の画面を出せないので、用意が済んでからボタンを押してもらう */
+const bulk=async(L,name,then)=>{if(busy)return;busy=true;let off=false,wake=null,i=0,k=0,lost=0;
+  const m=el('span',{}),y=el('button',{class:'main'},'保存'),x=el('button',{},'中止'),b=el('div',{class:'need',id:'bulk',role:'status'},m,el('div',{class:'row',style:'flex-wrap:nowrap'},x,y));
+  bkoff=()=>{off=true;wake?.()};x.onclick=()=>bkoff();$('bkask').replaceChildren(b);b.scrollIntoView?.({block:'nearest'});
+  try{while(i<L.length&&!off){y.disabled=true;const r=await gather(L.slice(i),6e7,n=>{m.textContent=`${L.length}本のうち ${i+n+1}本目を用意しています。`});if(off)break;const z=await zip(r.F);if(off)break;
+      const last=i+r.n>=L.length,one=!i&&last;m.textContent=`${one?L.length+'本':`${L.length}本のうち ${i+1}〜${i+r.n}本目`}の用意ができました。（${Math.max(1,Math.round(z.size/1e6))} MB）`;y.disabled=false;k++;
+      const ok=await new Promise(w=>{wake=()=>w(false);y.onclick=()=>file(`${name}${one?'':'_'+k}.zip`,z,()=>w(true))});wake=null;if(!ok)break;
+      for(let j=0;j<r.n;j++){const s=L[i+j];s.bak=r.g[j];if(sets.includes(s))putS(s).catch(()=>{})}i+=r.n;lost+=r.lost}
+    toast(i>=L.length?`${L.length}本を保存しました。`+lostT(lost):i?`${i}本まで保存しました。残りは「まとめて保存」で続きから保存できます。`:'保存を中止しました。')}
+  catch(e){toast(`保存できませんでした。（${e.name}）`)}finally{busy=false;bkoff=()=>{};b.remove();if(i)then?.()}};
 const okS=s=>s&&typeof s.id==='string'&&typeof s.at==='number'&&Array.isArray(s.es)&&Array.isArray(s.recs)&&s.es.every(e=>e&&typeof e.ts==='number'&&(e.ts0==null||typeof e.ts0==='number')&&Array.isArray(e.w)&&e.w.every(Array.isArray)&&(e.b==null||Array.isArray(e.b)))&&s.recs.every(r=>r&&typeof r.id==='string'&&typeof r.mime==='string'),okT=n=>Array.isArray(n?.c)&&n.c.every(x=>x&&typeof x.n==='string'&&okT(x));
 const restore=async f=>{if(busy)return;busy=true;$('bkask').replaceChildren();toast('読み込んでいます。');
   try{let D,Z;try{Z=await unzip(f);const k=[...Z.keys()].find(k=>/(^|\/)データ\.json$/.test(k)&&!k.includes('__MACOSX'));D=JSON.parse(new TextDecoder().decode(await Z.get(k)()));D.pre=k.slice(0,-'データ.json'.length);if(D.app!=='nioi-kagi'||!Array.isArray(D.sets)||!D.sets.every(okS))throw 0}catch{return toast('このアプリで保存した zip ファイルではないか、壊れています。')}
     if(!idb)return toast('この開き方では端末に保存できないので、読み込めません。');await purge();
     const diff=[];let add=0,same=0,lost=0;
-    for(const s of D.sets){s.sample=String(s.sample||'');delete s.del;if(s.exp!=null)setX(s,String(s.exp).trim());const mine=sets.find(x=>x.id===s.id);
+    for(const s of D.sets){s.sample=String(s.sample||'');delete s.del;delete s.up;if(s.exp!=null)setX(s,String(s.exp).trim());const mine=sets.find(x=>x.id===s.id);
       for(const c of s.recs){if(await blobOf(c))continue;const g=D.files?.[c.id]&&Z.get((D.pre+D.files[c.id]).normalize('NFC'));if(!g){lost++;continue}const b=await g();await tx('chunks','readwrite',o=>o.put({rec:c.id,n:0,b}))}
       if(!mine){s.done=true;s.bak=sig(s);await putS(s);sets.push(s);add++}else if(sig(mine)===sig(s)){same++;if(un(mine)){mine.bak=sig(mine);await putS(mine)}}else diff.push([mine,s])}
     const ask=(t,y,go)=>{const b=el('div',{class:'need'},el('span',{},t),el('div',{class:'row',style:'flex-wrap:nowrap'},el('button',{onclick:()=>b.remove()},'そのまま'),el('button',{onclick:async()=>{try{await go();b.remove();hist();toast('置き換えました。')}catch(e){toast(`置き換えられませんでした。（${e.name}）`)}}},y)));$('bkask').append(b)};
@@ -988,9 +1008,9 @@ const restore=async f=>{if(busy)return;busy=true;$('bkask').replaceChildren();to
   catch(e){hist();toast(e.message==='crc'?'ファイルの一部が壊れていて、読み込めませんでした。':`途中で読み込めなくなりました。空き容量を確かめて、もう一度試してください。（${e.name}）`)}finally{busy=false}};
 /* 保存した後は一覧の「未保存」を消す。横に中身を出している時は、そちらの「まだこの端末の中にしか…」も消えるように描き直す */
 const saved=()=>{if($('hist').hidden)return;const y=$('rev').scrollTop;if(wide.matches&&sets.includes(S)&&!$('rev').hidden)review(S).then(()=>$('rev').scrollTop=y);else hist()};
-$('bkall').onclick=()=>backup([...sets],`匂い嗅ぎ_まとめ_${iso(Date.now())}`,saved);
+$('bkall').onclick=()=>{const L=[...sets].sort((a,b)=>a.at-b.at),U=L.filter(un);backup(U.length?U:L,`匂い嗅ぎ_まとめ_${iso(Date.now())}`,saved)};
 /* 選んだ記録だけを1つのファイルに。実験か日付がそろっていれば、それを名前に入れる */
-$('hsave').onclick=()=>{const L=[...picks].sort((a,b)=>a.at-b.at);if(!L.length)return;const X=new Set(L.map(s=>s.exp||'')),D=new Set(L.map(dayOf));
+$('hsave').onclick=()=>{const L=[...picks].sort((a,b)=>a.at-b.at);if(!L.length)return;const X=new Set(L.map(s=>s.exp||'')),D=new Set(L.map(dayOf));if(L.length>1){picks=null;hist()}
   backup(L,'匂い嗅ぎ_'+(L.length<2?fn(L[0]):`${D.size<2?dayOf(L[0]):iso(Date.now())}${X.size<2?fs(L[0].exp):''}_${L.length}本`),()=>{picks=null;saved()})};
 $('bkin').onclick=()=>$('bkfile').click();$('bkfile').onchange=()=>{const f=$('bkfile').files[0];$('bkfile').value='';if(f)restore(f)};
 let pls={},cu=null,stopAt=0;
@@ -1035,6 +1055,60 @@ const review=async s=>{const k=++rk,o=$('rev').dataset.id;S=s;await prep(s);if(k
     el('button',{id:'rdel',class:'bad',style:'justify-self:start',onclick:()=>del([s])},'削除')].filter(Boolean));
   show('rev');if(o!==s.id)P.scrollTop=0;inkable.forEach(([c,i])=>draw(c,i,IW,Math.max(90,...i.split(/[; ]/).map(q=>+q.split(',')[1]||0))+14))};
 
+/* Google ドライブへの自動保存。利用者が自分の Apps Script に置いたプログラム（GS）へ送る。
+   URL と合言葉はこの端末の中だけに持つ。s.up＝送り終えた時の中身。測定中は録音の邪魔をしないよう送らない */
+const GS=k=>`// 匂い嗅ぎ記録 → 自分の Google ドライブ
+const KEY='${k}';  // 合言葉。人に見せない
+const P=PropertiesService.getScriptProperties();
+function keep_(id,name,parent){
+  const v=P.getProperty(id);
+  if(v)try{const f=DriveApp.getFolderById(v);if(!f.isTrashed()){if(parent&&f.getName()!==name)f.setName(name);return f}}catch(e){}
+  const f=parent?parent.createFolder(name):DriveApp.createFolder(name);P.setProperty(id,f.getId());return f}
+function doPost(e){
+  const out=o=>ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON),lock=LockService.getScriptLock();
+  try{
+    const q=JSON.parse(e.postData.contents);if(q.key!==KEY)return out({err:'key'});
+    lock.waitLock(60000);
+    const root=keep_('root','匂い嗅ぎ記録');if(q.op==='test')return out({ok:1});
+    const d=keep_('set_'+q.id,q.folder,root),old=d.getFilesByName(q.name),f0=old.hasNext()?old.next():null;
+    if(q.op==='data'){f0?f0.setContent(q.text):d.createFile(q.name,q.text,'application/json');
+      const have={},it=d.getFiles();while(it.hasNext()){const f=it.next();have[f.getName()]=f.getSize()}return out({ok:1,have:have})}
+    if(q.op==='rec'){const f=f0||d.createFile(Utilities.newBlob(Utilities.base64Decode(q.b64),q.mime,q.name));return out({ok:1,size:f.getSize()})}
+    return out({err:'op'});
+  }catch(x){return out({err:String(x)})}finally{lock.releaseLock()}}
+`;
+let G={};try{G=JSON.parse(localStorage.getItem('sniff-drive'))||{}}catch{}
+const saveG=()=>{try{localStorage.setItem('sniff-drive',JSON.stringify(G))}catch{toast('この端末に保存できませんでした。')}};
+let gbusy=false,gerr='',gnow='',gtry=0;
+const idle0=()=>$('run').hidden||S?.done,left=()=>sets.filter(s=>s.done&&s.up!==sig(s)).sort((a,b)=>a.at-b.at);
+const gshow=()=>{const on=!!G.url,n=on?left().length:0;$('goff').hidden=on;$('gon').hidden=!on;$('gst').className='sub'+(gerr?' bad':'');
+  $('gst').textContent=!on?'':gnow||gerr||(n?`ドライブ：あと${n}本を送ります。`:sets.length?'ドライブ：全部入っています。':'ドライブ：つながっています。');$('gcnt').textContent=$('gst').textContent;$('gsend').disabled=gbusy||!n};
+const call=async(o,u=G)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),3e5);let r;try{r=await(await fetch(u.url,{method:'POST',body:JSON.stringify({key:u.key,...o}),signal:c.signal})).json()}catch{throw new Error('net')}finally{clearTimeout(t)}
+  if(!r?.ok)throw new Error(r?.err==='key'?'key':'gs:'+(r?.err||''));return r};
+const gwhy=e=>e.message==='net'?(navigator.onLine===false?'ドライブ：電波がありません。つながったら送ります。':'ドライブに届きませんでした。1分ほどでもう一度送ります。'):e.message==='key'?'ドライブ：合言葉が違います。「ドライブ」からつなぎ直してください。':`ドライブに入れられませんでした。（${e.message.replace(/^gs:/,'').slice(0,80)}）`;
+const b64=b=>new Promise((ok,ng)=>{const f=new FileReader();f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=()=>ng(new Error('gs:録音を読めません'));f.readAsDataURL(b)});
+const hms=t=>{const d=new Date(t);return[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join('')};
+const push=async(force)=>{if(gbusy||!G.url||!idb||!idle0()||navigator.onLine===false||(!force&&Date.now()<gtry))return gshow();
+  const L=left();if(!L.length)return gshow();gbusy=true;gerr='';let j=0;const u={...G},stop=()=>!idle0()||G.url!==u.url;
+  const redraw=()=>{gshow();if(!$('hist').hidden&&!picks){const y=$('hist').scrollTop;hist();$('hist').scrollTop=y}if(!$('rev').hidden&&S&&$('need')){$('need').hidden=!un(S);$('bk1').hidden=un(S)}};
+  try{for(const s of L){if(stop()||!sets.includes(s))continue;j++;gnow=`ドライブ：${L.length}本のうち ${j}本目を送っています。`;gshow();
+      const g=sig(s),c=JSON.parse(JSON.stringify(s)),files={};delete c.up;c.bak=g;for(const r of c.recs)files[r.id]=`録音_${hms(r.start||c.at)}.${ext(r)}`;const o={id:s.id,folder:fn(c)};
+      const{have}=await call({...o,op:'data',name:'データ.json',text:JSON.stringify({app:'nioi-kagi',v:1,at:Date.now(),sets:[c],words:T,plan,files})},u);let all=true;
+      for(const r of c.recs){if(have[files[r.id]])continue;if(stop()){all=false;break}const b=await blobOf(r);if(!b)continue;if(b.size>34e6)throw new Error('gs:録音が大きすぎます。この1本は「保存」を使ってください');
+        const a=await call({...o,op:'rec',name:files[r.id],mime:b.type||'audio/mp4',b64:await b64(b)},u);if(a.size!==b.size)throw new Error('gs:録音の大きさが合いません')}
+      if(all&&sets.includes(s)){s.up=g;await putS(s)}gnow='';redraw()}gtry=0}
+  catch(e){gerr=gwhy(e);gtry=Date.now()+(e.message==='net'?6e4:6e5)}finally{gbusy=false;gnow='';redraw()}};
+setInterval(push,2e4);addEventListener('online',()=>push(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)push()});
+const gsay=m=>{$('gmsg').textContent=m},clip=async(t,m)=>{try{await navigator.clipboard.writeText(t);gsay(m)}catch{gsay('コピーできませんでした。もう一度押してください。')}};
+$('gopen').onclick=()=>{gsay('');gshow();$('gdlg').showModal()};$('gx').onclick=()=>$('gdlg').close();
+$('gcopy').onclick=()=>{if(!G.key){G.key=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');saveG()}clip(GS(G.key),'プログラムをコピーしました。Apps Script に貼ってください。')};
+$('gok').onclick=async()=>{const m=$('gurl').value.trim().match(/^(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+|macros)(?:\/u\/\d+)?\/s\/[\w-]+\/exec)(?:#([0-9a-f]{32}))?$/);
+  if(!m)return gsay('「https://script.google.com/」で始まり「/exec」で終わる URL を入れてください。');const u={url:m[1].replace(/\/u\/\d+(?=\/s\/)/,''),key:m[2]||G.key};if(!u.key)return gsay('先に、1 の「コピー」からプログラムを置いてください。');
+  gsay('つないでいます。');$('gok').disabled=true;try{await call({op:'test'},u);G=u;gerr='';saveG();$('gurl').value='';gsay('つながりました。今ある記録から送ります。');push(true)}
+  catch(e){gsay(e.message==='net'?'つながりませんでした。デプロイの「アクセスできるユーザー」が「全員」になっているか確かめてください。':e.message==='key'?'合言葉が違います。もう一度「コピー」したプログラムに貼り替えて、デプロイし直してください。':`Google 側で止まりました。（${e.message.slice(3,120)}）`)}finally{$('gok').disabled=false;gshow()}};
+$('gsend').onclick=()=>push(true);$('gshare').onclick=()=>clip(G.url+'#'+G.key,'接続コードをコピーしました。');
+$('gcut').onclick=()=>{const o=G;G={key:o.key};gerr='';saveG();gshow();gsay('解除しました。ドライブに入っている分は残ります。')};
+
 /* 始める */
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 (async()=>{
@@ -1042,6 +1116,7 @@ navigator.serviceWorker?.register('sw.js').catch(()=>{});
   idb=await openDB();try{sets=await tx('sets','readonly',s=>s.getAll())||[]}catch{}
   gone=sets.filter(s=>s.del);sets=sets.filter(s=>!s.del);purge();xp=[...sets].sort((a,b)=>a.at-b.at).at(-1)?.exp||'';try{xp=localStorage.getItem('sniff-xp')??xp}catch{}home();const l=o.live&&sets.find(s=>s.id===o.live);
   if(l&&!l.done){S=l;sel=now=null;run();toast('途中の記録に戻りました。続きを録音するには「録音」を押してください。',['録音',startRec])}
+  push();
 })();
 }
 </script>
